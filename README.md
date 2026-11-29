@@ -1,26 +1,26 @@
-# aiopurpleair
+# aiopurpleair <!-- omit from toc -->
 
 Async Python client library for the PurpleAir air-quality sensor API.
 
-## Build and Distribution
+## Build and Distribution <!-- omit from toc -->
 
 - **Source Code**: [GitHub][github-link] - Source code, issues, discussions, and CI/CD pipelines.
 - **Releases**: [GitHub Releases][releases-link] - Version tagged source code and build artifacts.
 - **PyPI Packages**: [PyPI][pypi-link] - Python library published to PyPI.org as `ptr727-aiopurpleair`.
 
-### Build Status
+### Build Status <!-- omit from toc -->
 
 [![Build Status][buildstatus-shield]][actions-link]\
 [![Last Commit][lastcommit-shield]][commits-link]\
 [![Coverage][coverage-shield]][coverage-link]
 
-### Releases
+### Releases <!-- omit from toc -->
 
 [![GitHub Release][releaseversion-shield]][releases-link]\
 [![GitHub Pre-Release][prereleaseversion-shield]][releases-link]\
 [![PyPI Release][pypireleaseversion-shield]][pypi-link]
 
-### Release Notes
+### Release Notes <!-- omit from toc -->
 
 **Version 1.0**:
 
@@ -37,7 +37,7 @@ Async Python client library for the PurpleAir air-quality sensor API.
 
 See [Release History](./HISTORY.md) for complete release notes and older versions.
 
-## Getting Started
+## Getting Started <!-- omit from toc -->
 
 Get started with aiopurpleair in two easy steps:
 
@@ -67,32 +67,25 @@ Get started with aiopurpleair in two easy steps:
     asyncio.run(main())
     ```
 
-## Table of Contents
+## Table of Contents <!-- omit from toc -->
 
-- [aiopurpleair](#aiopurpleair)
-  - [Build and Distribution](#build-and-distribution)
-    - [Build Status](#build-status)
-    - [Releases](#releases)
-    - [Release Notes](#release-notes)
-  - [Getting Started](#getting-started)
-  - [Table of Contents](#table-of-contents)
-  - [Overview](#overview)
-  - [Installation](#installation)
-  - [Usage](#usage)
-    - [Checking an API Key](#checking-an-api-key)
-    - [Getting Sensors](#getting-sensors)
-    - [Getting Sensor History](#getting-sensor-history)
-    - [Getting the Organization](#getting-the-organization)
-    - [Working with Groups](#working-with-groups)
-    - [Error Handling](#error-handling)
-    - [Connection Pooling](#connection-pooling)
-  - [Build Artifacts](#build-artifacts)
-  - [API Reference](#api-reference)
-  - [Questions or Issues](#questions-or-issues)
-  - [Contributing](#contributing)
-  - [3rd Party Tools](#3rd-party-tools)
-  - [Credits](#credits)
-  - [License](#license)
+- [Overview](#overview)
+- [Installation](#installation)
+- [Usage](#usage)
+  - [Checking an API Key](#checking-an-api-key)
+  - [Getting Sensors](#getting-sensors)
+  - [Getting Sensor History](#getting-sensor-history)
+  - [Getting the Organization](#getting-the-organization)
+  - [Working with Groups](#working-with-groups)
+  - [Error Handling](#error-handling)
+  - [Connection Pooling](#connection-pooling)
+- [Build Artifacts](#build-artifacts)
+- [API Reference](#api-reference)
+- [Questions or Issues](#questions-or-issues)
+- [Contributing](#contributing)
+- [3rd Party Tools](#3rd-party-tools)
+- [Credits](#credits)
+- [License](#license)
 
 ## Overview
 
