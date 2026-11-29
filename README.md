@@ -311,7 +311,7 @@ asyncio.run(main())
 
 - **Package**: a Python wheel + sdist (`ptr727-aiopurpleair`), built with the [hatchling][hatchling-link] backend on a src-layout ([`src/aiopurpleair/`](./src/aiopurpleair/)) and managed with [uv][uv-link].
 - **Versioning**: automatic via [Nerdbank.GitVersioning][nbgv-link] from the major.minor base in [`version.json`](./version.json) plus git height. `main` builds a clean stable `X.Y.Z`, `develop` a `X.Y.Z.dev0` prerelease. There is no manual tagging.
-- **Publishing**: releases publish to PyPI over OIDC [Trusted Publishing][pypi-trusted-publishing-link] (no stored API token). A shipped-path merge to `main` by an allowlisted bot (stable), or a manual dispatch of `main` (stable) or `develop` (prerelease), cuts a release. Each release is a [GitHub Release][releases-link] and uploads the wheel + sdist to PyPI. A human merge never auto-cuts a release. See [`WORKFLOW.md`](./WORKFLOW.md) for the complete CI/CD contract.
+- **Publishing**: releases publish to PyPI over OIDC [Trusted Publishing][pypi-trusted-publishing-link] (no stored API token). A shipped-path merge to `main` by an allowlisted bot (stable), or a manual dispatch of `main` (stable) or `develop` (prerelease), cuts a release. That run creates a [GitHub Release][releases-link] and uploads the wheel + sdist to PyPI. A human merge never auto-cuts a release. See [`WORKFLOW.md`](./WORKFLOW.md) for the complete CI/CD contract.
 
 ## API Reference
 
