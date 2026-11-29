@@ -33,6 +33,7 @@
     "pyright",
     "pytest",
     "pyyaml",
+    "qodo",
     "requestable",
     "ruff",
     "sdist",

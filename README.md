@@ -353,32 +353,39 @@ The generator takes the API version from the docs' changelog (the apiDoc build-m
 
 The third-party tools, libraries, and actions this project depends on.
 
-| Tool | Role |
-| --- | --- |
-| [actionlint][actionlint-link] | Workflow YAML linter. |
-| [aiohttp][aiohttp-link] | Async HTTP client and server for Python. |
-| [apiDoc][apidoc-link] | API documentation generator. |
-| [aresponses][aresponses-link] | Async HTTP mocking library for pytest. |
-| [certifi][certifi-link] | CA certificate bundle. |
-| [Codecov][codecov-link] | Code coverage reporting service. |
-| [cspell][cspell-link] | Spell checker. |
-| [editorconfig-checker][editorconfig-checker-link] | Line-ending and whitespace linter. |
-| [GitHub Actions][github-actions-link] | CI and automation runner. |
-| [GitHub Dependabot][github-dependabot-link] | Dependency update bot. |
-| [hatchling][hatchling-link] | Python build backend. |
-| [markdownlint-cli2][markdownlint-link] | Markdown linter. |
-| [mypy][mypy-link] | Python static type checker. |
-| [Nerdbank.GitVersioning][nbgv-link] | Version computation from git height. |
-| [pre-commit][pre-commit-link] | Git hook manager. |
-| [pydantic][pydantic-link] | Data validation library using Python type hints. |
-| [pyright][pyright-link] | Python static type checker. |
-| [pytest][pytest-link] | Python test framework. |
-| [ruff][ruff-link] | Python linter and formatter. |
-| [ShellCheck][shellcheck-link] | Shell linter, reached through actionlint for workflow `run:` blocks. |
-| [syrupy][syrupy-link] | Snapshot testing plugin for pytest. |
-| [Trusted Publishing][trustedpublishing-link] | Keyless package publishing for PyPI. |
-| [uv][uv-link] | Python package and project manager. |
-| [yarl][yarl-link] | URL parsing and manipulation library. |
+- [actionlint][actionlint-link]: GitHub Actions workflow linter.
+- [aiohttp][aiohttp-link]: Async HTTP client and server for Python.
+- [apiDoc][apidoc-link]: API documentation generator.
+- [aresponses][aresponses-link]: Async HTTP mocking library for pytest.
+- [certifi][certifi-link]: CA certificate bundle.
+- [Codecov][codecov-link]: Coverage reporting service.
+- [CodeRabbit][coderabbit-link]: AI code review service.
+- [coverage.py][coveragepy-link]: Code coverage tool for Python.
+- [cspell][cspell-link]: Spell checker.
+- [editorconfig-checker][editorconfig-checker-link]: Line-ending and whitespace linter.
+- [GitHub Actions][github-actions-link]: CI and automation runner.
+- [GitHub CLI][github-cli-link]: Command-line client for GitHub.
+- [GitHub Copilot][github-copilot-link]: AI coding assistant and code reviewer.
+- [GitHub Dependabot][github-dependabot-link]: Dependency update bot.
+- [markdownlint-cli2][markdownlint-link]: Markdown linter.
+- [mypy][mypy-link]: Static type checker for Python.
+- [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
+- [openapi-spec-validator][openapi-spec-validator-link]: OpenAPI specification validator for Python.
+- [prek][prek-link]: Git hook manager.
+- [Pydantic][pydantic-link]: Data validation library for Python.
+- [PyPI Publish][pypi-publish-link]: GitHub action that publishes Python packages to PyPI.
+- [pyright][pyright-link]: Static type checker for Python.
+- [pytest][pytest-link]: Test framework for Python.
+- [pytest-asyncio][pytest-asyncio-link]: Asyncio support plugin for pytest.
+- [pytest-cov][pytest-cov-link]: Coverage plugin for pytest.
+- [python-dotenv][python-dotenv-link]: Dotenv file loader for Python.
+- [PyYAML][pyyaml-link]: YAML parser for Python.
+- [Qodo][qodo-link]: AI code review service.
+- [ruff][ruff-link]: Python linter and formatter.
+- [syrupy][syrupy-link]: Snapshot testing plugin for pytest.
+- [Trusted Publishing][trustedpublishing-link]: Keyless package publishing for PyPI.
+- [uv][uv-link]: Python package and project manager.
+- [yarl][yarl-link]: URL parsing and manipulation library.
 
 ## Credits
 
@@ -427,22 +434,32 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [bachya-pr-link]: https://github.com/bachya/aiopurpleair/pull/719
 [certifi-link]: https://github.com/certifi/python-certifi
 [codecov-link]: https://about.codecov.io/
+[coderabbit-link]: https://www.coderabbit.ai/
 [coverage-link]: https://app.codecov.io/gh/ptr727/aiopurpleair
+[coveragepy-link]: https://coverage.readthedocs.io/
 [cspell-link]: https://cspell.org
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [github-actions-link]: https://github.com/actions
+[github-cli-link]: https://cli.github.com/
+[github-copilot-link]: https://github.com/features/copilot
 [github-dependabot-link]: https://github.com/dependabot
 [hatchling-link]: https://hatch.pypa.io/latest/
 [markdownlint-link]: https://github.com/DavidAnson/markdownlint-cli2
-[mypy-link]: https://www.mypy-lang.org/
+[mypy-link]: https://mypy-lang.org/
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
-[pre-commit-link]: https://pre-commit.com/
+[openapi-spec-validator-link]: https://github.com/python-openapi/openapi-spec-validator
+[prek-link]: https://github.com/j178/prek
 [purpleair-api-link]: https://api.purpleair.com/#api-welcome
-[pydantic-link]: https://docs.pydantic.dev/latest/
+[pydantic-link]: https://docs.pydantic.dev/
+[pypi-publish-link]: https://github.com/marketplace/actions/pypi-publish
 [pyright-link]: https://github.com/microsoft/pyright
+[pytest-asyncio-link]: https://github.com/pytest-dev/pytest-asyncio
+[pytest-cov-link]: https://github.com/pytest-dev/pytest-cov
 [pytest-link]: https://docs.pytest.org/
+[python-dotenv-link]: https://github.com/theskumar/python-dotenv
+[pyyaml-link]: https://pyyaml.org/
+[qodo-link]: https://www.qodo.ai/
 [ruff-link]: https://docs.astral.sh/ruff/
-[shellcheck-link]: https://www.shellcheck.net/
 [syrupy-link]: https://github.com/syrupy-project/syrupy
 [trustedpublishing-link]: https://docs.pypi.org/trusted-publishers/
 [uv-link]: https://docs.astral.sh/uv/
