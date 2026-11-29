@@ -311,7 +311,7 @@ asyncio.run(main())
 
 - **Package**: a Python wheel + sdist (`ptr727-aiopurpleair`), built with the [hatchling][hatchling-link] backend on a src-layout ([`src/aiopurpleair/`](./src/aiopurpleair/)) and managed with [uv][uv-link].
 - **Versioning**: automatic via [Nerdbank.GitVersioning][nbgv-link] from the major.minor base in [`version.json`](./version.json) plus git height. `main` builds a clean stable `X.Y.Z`, `develop` a `X.Y.Z.dev0` prerelease. There is no manual tagging.
-- **Publishing**: releases publish to PyPI over OIDC [Trusted Publishing][trustedpublishing-link] (no stored API token). A shipped-path merge to `main` by an allowlisted bot (stable), or a manual dispatch of `main` (stable) or `develop` (prerelease), cuts a [GitHub Release][releases-link] and uploads the wheel + sdist to PyPI. A human merge never auto-cuts a release. See [`WORKFLOW.md`](./WORKFLOW.md) for the complete CI/CD contract.
+- **Publishing**: releases publish to PyPI over OIDC [Trusted Publishing][pypi-trusted-publishing-link] (no stored API token). A shipped-path merge to `main` by an allowlisted bot (stable), or a manual dispatch of `main` (stable) or `develop` (prerelease), cuts a release. The publish workflow run then creates a [GitHub Release][releases-link] and uploads the wheel + sdist to PyPI. A human merge never auto-cuts a release. See [`WORKFLOW.md`](./WORKFLOW.md) for the complete CI/CD contract.
 
 ## API Reference
 
@@ -374,6 +374,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [prek][prek-link]: Git hook manager.
 - [Pydantic][pydantic-link]: Data validation library for Python.
 - [PyPI Publish][pypi-publish-link]: GitHub action that publishes Python packages to PyPI.
+- [PyPI Trusted Publishing][pypi-trusted-publishing-link]: Keyless package publishing for PyPI.
 - [pyright][pyright-link]: Static type checker for Python.
 - [pytest][pytest-link]: Test framework for Python.
 - [pytest-asyncio][pytest-asyncio-link]: Asyncio support plugin for pytest.
@@ -383,7 +384,6 @@ The third-party tools, libraries, and actions this project depends on.
 - [Qodo][qodo-link]: AI code review service.
 - [ruff][ruff-link]: Python linter and formatter.
 - [syrupy][syrupy-link]: Snapshot testing plugin for pytest.
-- [Trusted Publishing][trustedpublishing-link]: Keyless package publishing for PyPI.
 - [uv][uv-link]: Python package and project manager.
 - [yarl][yarl-link]: URL parsing and manipulation library.
 
@@ -452,6 +452,7 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [purpleair-api-link]: https://api.purpleair.com/#api-welcome
 [pydantic-link]: https://docs.pydantic.dev/
 [pypi-publish-link]: https://github.com/marketplace/actions/pypi-publish
+[pypi-trusted-publishing-link]: https://docs.pypi.org/trusted-publishers/
 [pyright-link]: https://github.com/microsoft/pyright
 [pytest-asyncio-link]: https://github.com/pytest-dev/pytest-asyncio
 [pytest-cov-link]: https://github.com/pytest-dev/pytest-cov
@@ -461,6 +462,5 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [qodo-link]: https://www.qodo.ai/
 [ruff-link]: https://docs.astral.sh/ruff/
 [syrupy-link]: https://github.com/syrupy-project/syrupy
-[trustedpublishing-link]: https://docs.pypi.org/trusted-publishers/
 [uv-link]: https://docs.astral.sh/uv/
 [yarl-link]: https://github.com/aio-libs/yarl
