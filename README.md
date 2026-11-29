@@ -362,6 +362,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [CodeRabbit][coderabbit-link]: AI code review service.
 - [coverage.py][coveragepy-link]: Code coverage tool for Python.
 - [cspell][cspell-link]: Spell checker.
+- [Docker][docker-link]: Container build and runtime platform.
 - [editorconfig-checker][editorconfig-checker-link]: Line-ending and whitespace linter.
 - [GitHub Actions][github-actions-link]: CI and automation runner.
 - [GitHub CLI][github-cli-link]: Command-line client for GitHub.
@@ -438,6 +439,7 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [coverage-link]: https://app.codecov.io/gh/ptr727/aiopurpleair
 [coveragepy-link]: https://coverage.readthedocs.io/
 [cspell-link]: https://cspell.org
+[docker-link]: https://www.docker.com/
 [editorconfig-checker-link]: https://github.com/editorconfig-checker/editorconfig-checker
 [github-actions-link]: https://github.com/actions
 [github-cli-link]: https://cli.github.com/
