@@ -34,6 +34,7 @@
         "diffEditor.ignoreTrimWhitespace": false,
         "editor.renderWhitespace": "boundary",
         "files.encoding": "utf8",
+        "markdown.extension.toc.levels": "2..3",
         "[markdown]": {
             "files.trimTrailingWhitespace": false
         },
