@@ -39,7 +39,7 @@ jobs:
   # Hosted in the hub rather than carried, so the policy has one definition across the fleet.
   plan:
     name: Plan release job
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@50652fe00d46d326079fd1d36c6304ee93ef0702 # 2.0.1621
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@77a5e2d1a2424428c9962ed494f624a19264cb93 # 2.0.1625
     with:
       event_name: ${{ github.event_name }}
       actor: ${{ github.actor }}
@@ -50,7 +50,7 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@50652fe00d46d326079fd1d36c6304ee93ef0702 # 2.0.1621
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@77a5e2d1a2424428c9962ed494f624a19264cb93 # 2.0.1625
     permissions:
       contents: read
       pull-requests: read
@@ -67,7 +67,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@50652fe00d46d326079fd1d36c6304ee93ef0702 # 2.0.1621
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@77a5e2d1a2424428c9962ed494f624a19264cb93 # 2.0.1625
     permissions:
       contents: write
       actions: write
