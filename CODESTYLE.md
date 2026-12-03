@@ -120,7 +120,7 @@ This repo ships an **installable PyPI package** (`ptr727-aiopurpleair`, import p
 
 Two type checkers run, and **both are gates**. `mypy` runs `strict = true` over **`src`** only - the shipped library surface. `pyright` runs over **`src` and `tests`** (its `include`), with `strict = ["src"]` so the public surface is held to strict mode while tests stay at standard mode (fixtures, fakes, and parametrize args are commonly looser). Both must be clean.
 
-**Tools target the 3.13 floor.** `ruff` `target-version = "py313"`, `mypy` `python_version = "3.13"`, and `pyright` `pythonVersion = "3.13"` all pin the analysis to the minimum supported interpreter, so 3.13 compatibility is statically enforced - while CI's pytest matrix exercises both **3.13 and 3.14**.
+**The root `.python-version` selects the Python line, `3.13`, the `requires-python` floor.** uv reads it for every local `uv run`, and the hub's tasks fall back to it where a caller passes no `python-versions`. **Tools target the 3.13 floor.** `ruff` `target-version = "py313"`, `mypy` `python_version = "3.13"`, and `pyright` `pythonVersion = "3.13"` all pin the analysis to that interpreter. So 3.13 compatibility is statically enforced, while CI's pytest matrix exercises both **3.13 and 3.14**.
 
 ### Local Development Loop
 

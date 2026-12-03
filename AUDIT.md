@@ -7,7 +7,7 @@ The verdict vocabulary is fixed in section 5 below: **operational / not operatio
 **The deterministic half is mechanized, and it is hub-hosted rather than carried here.** Run it from a checkout of the hub, `github.com/ptr727/ProjectTemplate`, fetched immediately before it is read, per [`GOVERNANCE.md`][governance] "Hub-Hosted Tooling". Verify the host first, since a tool below its floor answers `--version`, looks healthy, and produces a wrong answer.
 
 ```shell
-python3 scripts/host_gate.py --repo <path-to-this-checkout>   # from a hub checkout
+python3 scripts/host_gate.py --repo "<path-to-this-checkout>"   # from a hub checkout
 uv run --no-project --script spec/audit.py aiopurpleair          # the deterministic findings, read at main
 uv run --no-project --script spec/audit.py --issue aiopurpleair  # audits again and renders that run as an issue
 ```
