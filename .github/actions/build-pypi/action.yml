@@ -1,5 +1,4 @@
 # This repository's build-pypi hook, run by the hub's build-release-task.yml in place of its pypi-build-default.
-# It exists because the default uploads no release asset, so the wheel and sdist reach the GitHub release only through this hook.
 # Its version is the default's, the release tag's X.Y.Z taken from SemVer2's core.
 # Validation is not repeated here, since both callers run the hub validate-task in the same workflow and gate their outcome on it, CI through its aggregator and the publisher through the publish job's needs.
 name: Build PyPI package (aiopurpleair)
