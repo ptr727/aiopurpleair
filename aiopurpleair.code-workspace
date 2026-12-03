@@ -26,7 +26,7 @@
             "editor.formatOnSave": true,
             "editor.codeActionsOnSave": {
                 "source.fixAll.ruff": "explicit",
-                "source.organizeImports.ruff": "explicit"
+                "source.organizeImports": "explicit"
             }
         },
         "files.trimTrailingWhitespace": true,
@@ -34,6 +34,8 @@
         "diffEditor.ignoreTrimWhitespace": false,
         "editor.renderWhitespace": "boundary",
         "files.encoding": "utf8",
+        "markdown.extension.toc.levels": "2..3",
+        "git.alwaysSignOff": true,
         "[markdown]": {
             "files.trimTrailingWhitespace": false
         },
