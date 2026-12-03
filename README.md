@@ -368,6 +368,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [GitHub CLI][github-cli-link]: Command-line client for GitHub.
 - [GitHub Copilot][github-copilot-link]: AI coding assistant and code reviewer.
 - [GitHub Dependabot][github-dependabot-link]: Dependency update bot.
+- [hatchling][hatchling-link]: Python build backend.
 - [markdownlint-cli2][markdownlint-link]: Markdown linter.
 - [mypy][mypy-link]: Static type checker for Python.
 - [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
@@ -384,6 +385,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [PyYAML][pyyaml-link]: YAML parser for Python.
 - [Qodo][qodo-link]: AI code review service.
 - [ruff][ruff-link]: Python linter and formatter.
+- [ShellCheck][shellcheck-link]: Shell linter, reached through actionlint for workflow `run:` blocks.
 - [syrupy][syrupy-link]: Snapshot testing plugin for pytest.
 - [uv][uv-link]: Python package and project manager.
 - [yarl][yarl-link]: URL parsing and manipulation library.
@@ -463,6 +465,7 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [pyyaml-link]: https://pyyaml.org/
 [qodo-link]: https://www.qodo.ai/
 [ruff-link]: https://docs.astral.sh/ruff/
+[shellcheck-link]: https://www.shellcheck.net/
 [syrupy-link]: https://github.com/syrupy-project/syrupy
 [uv-link]: https://docs.astral.sh/uv/
 [yarl-link]: https://github.com/aio-libs/yarl
