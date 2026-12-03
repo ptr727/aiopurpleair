@@ -1,4 +1,3 @@
-# Local pre-commit: ruff, plus the fleet prose and EOL gates fetched from ProjectTemplate@main by hub_fetch_run.py.
 # Install with prek (uvx prek install), a fast drop-in for pre-commit. The local hooks run the repo's own ruff
 # (from uv.lock) so the hook and CI use one version, and Dependabot's uv ecosystem keeps it current.
 repos:
@@ -14,6 +13,18 @@ repos:
         entry: uv run ruff format
         language: system
         types: [python]
+      - id: mypy
+        name: mypy (strict, src)
+        entry: uv run mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: pyright
+        name: pyright (src + tests)
+        entry: uv run pyright
+        language: system
+        types: [python]
+        pass_filenames: false
       - id: prose-gate
         name: prose/comment-style gate (diff-scoped, fetched fresh from ProjectTemplate@main)
         entry: uv run --no-project python hub_fetch_run.py .github/actions/prose-gate/prose_lint.py --skip-generated --diff-commit --
