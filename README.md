@@ -385,7 +385,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [PyYAML][pyyaml-link]: YAML parser for Python.
 - [Qodo][qodo-link]: AI code review service.
 - [ruff][ruff-link]: Python linter and formatter.
-- [ShellCheck][shellcheck-link]: Shell linter, reached through actionlint for workflow `run:` blocks.
+- [ShellCheck][shellcheck-link]: Shell script linter.
 - [syrupy][syrupy-link]: Snapshot testing plugin for pytest.
 - [uv][uv-link]: Python package and project manager.
 - [yarl][yarl-link]: URL parsing and manipulation library.
