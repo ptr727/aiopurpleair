@@ -17,7 +17,8 @@ Use an imperative subject of at most 72 characters with no trailing period. The 
 authored title, and the `(#N)` suffix a squash merge appends sits outside it. Use US English and
 title case, lowercasing only the short bind words `.github/skills/comment-and-doc-style/SKILL.md`
 lists, a list that is exhaustive. A `Co-Authored-By:` line is allowed unless the user disallows
-it or the repository's rules say otherwise. Do not put a release-bump magnitude in the title.
+it or the repository's rules say otherwise. Never include a link to the agent's session, such as a
+`Claude-Session:` trailer, which nothing overrides. Do not put a release-bump magnitude in the title.
 The full contract is in
 [GOVERNANCE.md "Pull Request Title and Commit Message Conventions"](../GOVERNANCE.md#pull-request-title-and-commit-message-conventions).
 
