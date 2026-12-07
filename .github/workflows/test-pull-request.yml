@@ -31,7 +31,7 @@ jobs:
 
   validate:
     name: Validate job
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@5e21428b3a96941b4be0d73dc0739fa6faa8c803 # 2.0.1676
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@ac58eecb52e99e5bf7d3aef6ba18862bdf745a60 # 2.0.1682
     permissions:
       contents: read
       pull-requests: read
@@ -48,7 +48,7 @@ jobs:
   # The pin matches publish-release.yml's publish job, which is what keeps the smoke build and the publish build one definition.
   smoke-build:
     name: Smoke build job
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@5e21428b3a96941b4be0d73dc0739fa6faa8c803 # 2.0.1676
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@ac58eecb52e99e5bf7d3aef6ba18862bdf745a60 # 2.0.1682
     permissions:
       contents: read
     with:
