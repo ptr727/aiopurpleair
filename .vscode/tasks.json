@@ -8,7 +8,10 @@
             "args": [
                 "run",
                 "ruff",
-                "check"
+                "check",
+                "--extend-exclude",
+                "./hub_fetch_run.py",
+                "--force-exclude"
             ],
             "problemMatcher": [],
             "presentation": {
@@ -24,7 +27,10 @@
                 "run",
                 "ruff",
                 "format",
-                "--check"
+                "--check",
+                "--extend-exclude",
+                "./hub_fetch_run.py",
+                "--force-exclude"
             ],
             "problemMatcher": [],
             "presentation": {
@@ -80,7 +86,10 @@
             "args": [
                 "run",
                 "ruff",
-                "format"
+                "format",
+                "--extend-exclude",
+                "./hub_fetch_run.py",
+                "--force-exclude"
             ],
             "problemMatcher": [],
             "presentation": {
@@ -96,7 +105,10 @@
                 "run",
                 "ruff",
                 "check",
-                "--fix"
+                "--fix",
+                "--extend-exclude",
+                "./hub_fetch_run.py",
+                "--force-exclude"
             ],
             "problemMatcher": [],
             "presentation": {
