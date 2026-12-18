@@ -16,6 +16,8 @@ Async Python client library for the PurpleAir air-quality sensor API.
 
 ### Releases <!-- omit from toc -->
 
+A release is cut when an automated dependency or code-generation update reaches `main`, or on demand, since a human merge publishes nothing.
+
 [![GitHub Release][releaseversion-shield]][releases-link]\
 [![GitHub Pre-Release][prereleaseversion-shield]][releases-link]\
 [![PyPI Release][pypireleaseversion-shield]][pypi-link]
