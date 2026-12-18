@@ -152,6 +152,8 @@ A profile belongs to a declared directory, not to the repository. Each deliverab
 
 This is packaged as the `python-codestyle` Skill at `.agents/skills/python-codestyle/SKILL.md` in the hub. That is not a repo-relative link, since the path is hub-local and not carried into every fleet repo. The summary above sketches the scope. Read the skill for the full rules and the profile-adaptation guidance.
 
+Use each tool's official casing in task labels, docs, and prose: `uv`, `ruff`, `mypy`, `pyright`, `pytest`, `syrupy`, `hatchling`, `NBGV`. The project terms `aiopurpleair`, `PurpleAir`, `aiohttp`, `pydantic`, `syrupy`, and `NBGV` are correct spellings. In this repository the trove classifiers in `pyproject.toml` also name each line it supports, as package metadata rather than a selector.
+
 ### Toolchain
 
 | Tool | Role | Config |
