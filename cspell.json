@@ -9,7 +9,6 @@
     "aresponses",
     "asyncio",
     "bachya",
-    "certifi",
     "cspell",
     "dataclass",
     "datetime",
@@ -44,8 +43,7 @@
     "uv",
     "uvx",
     "venv",
-    "viljoen",
-    "yarl"
+    "viljoen"
   ],
   "ignorePaths": [
     ".artifacts/**",
