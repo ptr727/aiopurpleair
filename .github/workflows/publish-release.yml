@@ -72,7 +72,7 @@ jobs:
     permissions:
       contents: write
       actions: write
-    # The expect_release_assets input keeps its default, since the build-pypi hook uploads the wheel + sdist as release-asset-<branch>-pypi.
+    # The expect_release_assets input keeps its default, since the hub default uploads the wheel + sdist as release-asset-<branch>-pypi.
     with:
       ref: ${{ github.sha }}
       branch: ${{ github.ref_name }}
@@ -82,6 +82,8 @@ jobs:
       enable_nuget: false
       enable_dotnet_publish: false
       pypi_project_dir: .
+      pypi_version_file: src/aiopurpleair/_version.py
+      python-versions: '["3.13", "3.14"]'
 
   # OIDC Trusted Publishing: no stored API key. Downloads this run's build artifact and uploads it to PyPI.
   # The push lives here rather than in the hub task so the OIDC token's job_workflow_ref claim names this file, which is what the PyPI trusted publisher registration names.
