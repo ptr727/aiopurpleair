@@ -118,7 +118,7 @@ import aiopurpleair
 
 **Dependencies**:
 
-Requires Python 3.13 or later, and depends on `aiohttp`, `pydantic`, `yarl`, and `certifi`.
+Requires Python 3.13 or later, and depends on `aiohttp` and `pydantic`.
 
 ## Usage
 
@@ -359,7 +359,6 @@ The third-party tools, libraries, and actions this project depends on.
 - [aiohttp][aiohttp-link]: Async HTTP client and server for Python.
 - [apiDoc][apidoc-link]: API documentation generator.
 - [aresponses][aresponses-link]: Async HTTP mocking library for pytest.
-- [certifi][certifi-link]: CA certificate bundle.
 - [Codecov][codecov-link]: Coverage reporting service.
 - [CodeRabbit][coderabbit-link]: AI code review service.
 - [coverage.py][coveragepy-link]: Code coverage tool for Python.
@@ -390,7 +389,6 @@ The third-party tools, libraries, and actions this project depends on.
 - [ShellCheck][shellcheck-link]: Shell script linter.
 - [syrupy][syrupy-link]: Snapshot testing plugin for pytest.
 - [uv][uv-link]: Python package and project manager.
-- [yarl][yarl-link]: URL parsing and manipulation library.
 
 ## Credits
 
@@ -437,7 +435,6 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [bachya-aiopurpleair-link]: https://github.com/bachya/aiopurpleair
 [bachya-link]: https://github.com/bachya
 [bachya-pr-link]: https://github.com/bachya/aiopurpleair/pull/719
-[certifi-link]: https://github.com/certifi/python-certifi
 [codecov-link]: https://about.codecov.io/
 [coderabbit-link]: https://www.coderabbit.ai/
 [coverage-link]: https://app.codecov.io/gh/ptr727/aiopurpleair
@@ -470,4 +467,3 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [shellcheck-link]: https://www.shellcheck.net/
 [syrupy-link]: https://github.com/syrupy-project/syrupy
 [uv-link]: https://docs.astral.sh/uv/
-[yarl-link]: https://github.com/aio-libs/yarl

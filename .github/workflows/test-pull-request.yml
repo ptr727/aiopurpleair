@@ -31,7 +31,7 @@ jobs:
 
   validate:
     name: Validate job
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@417a4aef12d2780c7e92d8663422ce12009f0042 # 2.0.1828
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@6bf16a4500b71f96774158b2339aa2cebdfe73e1 # 2.0.1868
     permissions:
       contents: read
       pull-requests: read
@@ -44,11 +44,11 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
   # Build and pack the library in its branch configuration to prove it ships, publishing nothing.
-  # The hub's build-release-task runs this repository's build-pypi hook, and smoke: true hard-disables every upload and push in it.
+  # The hub's build-release-task runs its default PyPI build, and smoke: true hard-disables every upload and push in it.
   # The pin matches publish-release.yml's publish job, which is what keeps the smoke build and the publish build one definition.
   smoke-build:
     name: Smoke build job
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@417a4aef12d2780c7e92d8663422ce12009f0042 # 2.0.1828
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@6bf16a4500b71f96774158b2339aa2cebdfe73e1 # 2.0.1868
     permissions:
       contents: read
     with:
@@ -60,8 +60,10 @@ jobs:
       enable_docker: false
       enable_nuget: false
       enable_dotnet_publish: false
-      # No pypi_version_file, which only the hub default reads, so a lost hook fails the build here rather than passing while CI stops exercising the hook.
       pypi_project_dir: .
+      # The hub default stamps __version__ there, and D1.8 installs and tests the built wheel and sdist under each listed line.
+      pypi_version_file: src/aiopurpleair/_version.py
+      python-versions: '["3.13", "3.14"]'
 
   # Single required status check, its name being the context the live branch rulesets require.
   # That context is applied from the hub's payloads, of which this repository carries no copy.
