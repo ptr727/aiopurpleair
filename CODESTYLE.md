@@ -211,7 +211,7 @@ tests/
 #### Formatting and Linting
 
 - **`ruff format` is authoritative.** Don't argue with the formatter; if it reformats your code, that's the final form. Configure formatter behavior in `pyproject.toml` `[tool.ruff.format]`, not via inline `# fmt:` directives. `docstring-code-format` is on, so code blocks inside docstrings are formatted too.
-- **Run `uv run ruff format` + `uv run ruff check --fix` before committing.** Most ruff lint rules have safe autofixes; let the tool handle them. The configured rule families are `["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF"]` in `[tool.ruff.lint]`. Add new rule families project-wide rather than scattering inline `# noqa` markers.
+- **Run `uv run ruff format` + `uv run ruff check --fix` before committing.** Most ruff lint rules have safe autofixes, so let the tool handle them. The configured rule families are `["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF", "D1"]` in `[tool.ruff.lint]`. `D1` covers the public API under `src/`, and `per-file-ignores` exempts `tests/` and `scripts/`. Add new rule families project-wide rather than scattering inline `# noqa` markers.
 - **`# noqa` is a last resort.** When you must use one, scope it narrowly (`# noqa: E501`, not bare `# noqa`) and add a short comment on the same line explaining why. Recurring false positives belong in `[tool.ruff.lint]` `ignore` or `per-file-ignores`, with a comment.
 
 #### Comments

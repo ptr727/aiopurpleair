@@ -4,7 +4,7 @@ Async Python client library for the PurpleAir air-quality sensor API.
 
 ## Build and Distribution <!-- omit from toc -->
 
-- **Source Code**: [GitHub][github-link] - Source code, issues, discussions, and CI/CD pipelines.
+- **Source Code**: [GitHub][github-link], for source code, issues, and CI/CD pipelines.
 - **Releases**: [GitHub Releases][releases-link] - Version tagged source code and build artifacts.
 - **PyPI Packages**: [PyPI][pypi-link] - Python library published to PyPI.org as `ptr727-aiopurpleair`.
 
@@ -333,9 +333,8 @@ The generator takes the API version from the docs' changelog (the apiDoc build-m
 ## Questions or Issues
 
 - **General questions**:
-  - Use the [Discussions][discussions-link] forum for general questions.
+  - Use the [Issues][issues-link] tracker for general questions.
 - **Bug reports**:
-  - Ask in the [Discussions][discussions-link] forum if you are not sure if it is a bug.
   - Check the existing [Issues][issues-link] tracker for known problems.
   - If the issue is unique and a bug, file it in [Issues][issues-link], and include all pertinent steps to reproduce the issue.
 
@@ -374,7 +373,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [mypy][mypy-link]: Static type checker for Python.
 - [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
 - [openapi-spec-validator][openapi-spec-validator-link]: OpenAPI specification validator for Python.
-- [prek][prek-link]: Git hook manager.
+- [pre-commit][pre-commit-link]: Git hook manager.
 - [Pydantic][pydantic-link]: Data validation library for Python.
 - [PyPI Publish][pypi-publish-link]: GitHub action that publishes Python packages to PyPI.
 - [PyPI Trusted Publishing][pypi-trusted-publishing-link]: Keyless package publishing for PyPI.
@@ -416,7 +415,6 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 
 [actions-link]: https://github.com/ptr727/aiopurpleair/actions
 [commits-link]: https://github.com/ptr727/aiopurpleair/commits/main
-[discussions-link]: https://github.com/ptr727/aiopurpleair/discussions
 [github-link]: https://github.com/ptr727/aiopurpleair
 [issues-link]: https://github.com/ptr727/aiopurpleair/issues
 [pypi-link]: https://pypi.org/project/ptr727-aiopurpleair/
@@ -451,7 +449,7 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [mypy-link]: https://mypy-lang.org/
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
 [openapi-spec-validator-link]: https://github.com/python-openapi/openapi-spec-validator
-[prek-link]: https://github.com/j178/prek
+[pre-commit-link]: https://pre-commit.com/
 [purpleair-api-link]: https://api.purpleair.com/#api-welcome
 [pydantic-link]: https://docs.pydantic.dev/
 [pypi-publish-link]: https://github.com/marketplace/actions/pypi-publish
