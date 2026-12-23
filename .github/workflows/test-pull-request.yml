@@ -10,9 +10,6 @@ name: Test pull request action
 # The tasks a push run resolved from the pushed head are hub-hosted and pinned now, so no local copy remains to test against itself.
 # The hub's prose gate carries an `if: github.event.pull_request != null` guard, so a push-triggered run skipped it silently.
 # Adopting on push would therefore have taken the fleet lint job minus one of its gates.
-#
-# A fork pull request now produces a run and can satisfy the required check, where under push it produced none and had to be landed on an in-repo branch first.
-# The repository's fork-PR approval policy is first_time_contributors, so a new contributor's first run still waits on a maintainer's Approve and run.
 on:
   # Deliberately unfiltered by base branch, where the fleet stub names [main, develop].
   # Retargeting a pull request fires activity type `edited`, which is not in the default set, so a run does not follow a retarget.
@@ -31,7 +28,7 @@ jobs:
 
   validate:
     name: Validate job
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@6bf16a4500b71f96774158b2339aa2cebdfe73e1 # 2.0.1868
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@aae843c9953a6b8fb1e43799f5101f2e5612e210 # 2.0.1930
     permissions:
       contents: read
       pull-requests: read
@@ -48,7 +45,7 @@ jobs:
   # The pin matches publish-release.yml's publish job, which is what keeps the smoke build and the publish build one definition.
   smoke-build:
     name: Smoke build job
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@6bf16a4500b71f96774158b2339aa2cebdfe73e1 # 2.0.1868
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@aae843c9953a6b8fb1e43799f5101f2e5612e210 # 2.0.1930
     permissions:
       contents: read
     with:
