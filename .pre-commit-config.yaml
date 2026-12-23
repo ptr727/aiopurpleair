@@ -1,5 +1,7 @@
-# Install with prek (uvx prek install), a fast drop-in for pre-commit. The local hooks run the repo's own ruff
-# (from uv.lock) so the hook and CI use one version, and Dependabot's uv ecosystem keeps it current.
+# Install it with `uv tool install pre-commit` once per host.
+# Enable it once per clone with `python3 hub_fetch_run.py scripts/enable_hooks.py`.
+# The local hooks run the repo's own ruff (from uv.lock) so the hook and CI use one version, and Dependabot's uv ecosystem keeps it current.
+# The library runs on Linux, macOS, and Windows and names no platform, so each type checker runs once per platform.
 repos:
   - repo: local
     hooks:
@@ -13,15 +15,39 @@ repos:
         entry: uv run ruff format --extend-exclude ./hub_fetch_run.py --force-exclude
         language: system
         types: [python]
-      - id: mypy
-        name: mypy (strict, src)
-        entry: uv run mypy
+      - id: mypy-linux
+        name: mypy (strict, src, linux)
+        entry: uv run mypy --platform linux
         language: system
         types: [python]
         pass_filenames: false
-      - id: pyright
-        name: pyright (src + tests)
-        entry: uv run pyright
+      - id: mypy-darwin
+        name: mypy (strict, src, darwin)
+        entry: uv run mypy --platform darwin
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: mypy-win32
+        name: mypy (strict, src, win32)
+        entry: uv run mypy --platform win32
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: pyright-linux
+        name: pyright (src + tests, Linux)
+        entry: uv run pyright --pythonplatform Linux
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: pyright-darwin
+        name: pyright (src + tests, Darwin)
+        entry: uv run pyright --pythonplatform Darwin
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: pyright-windows
+        name: pyright (src + tests, Windows)
+        entry: uv run pyright --pythonplatform Windows
         language: system
         types: [python]
         pass_filenames: false

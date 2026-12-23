@@ -373,7 +373,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [mypy][mypy-link]: Static type checker for Python.
 - [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
 - [openapi-spec-validator][openapi-spec-validator-link]: OpenAPI specification validator for Python.
-- [prek][prek-link]: Git hook manager.
+- [pre-commit][pre-commit-link]: Git hook manager.
 - [Pydantic][pydantic-link]: Data validation library for Python.
 - [PyPI Publish][pypi-publish-link]: GitHub action that publishes Python packages to PyPI.
 - [PyPI Trusted Publishing][pypi-trusted-publishing-link]: Keyless package publishing for PyPI.
@@ -449,7 +449,7 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [mypy-link]: https://mypy-lang.org/
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
 [openapi-spec-validator-link]: https://github.com/python-openapi/openapi-spec-validator
-[prek-link]: https://github.com/j178/prek
+[pre-commit-link]: https://pre-commit.com/
 [purpleair-api-link]: https://api.purpleair.com/#api-welcome
 [pydantic-link]: https://docs.pydantic.dev/
 [pypi-publish-link]: https://github.com/marketplace/actions/pypi-publish
