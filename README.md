@@ -343,7 +343,7 @@ The generator takes the API version from the docs' changelog (the apiDoc build-m
 
 - **Branching workflow**:
   - Feature branch -> `develop` via **squash merge**; `develop` -> `main` via **merge commit**. Both methods are pinned in the branch rulesets.
-  - CI runs on every pull request. A fork pull request runs the base-repo check and can satisfy it, though a first-time contributor's run waits on a maintainer's approval, per the repository's `first_time_contributors` policy.
+  - CI runs on every pull request. A fork pull request runs the base-repo check and can satisfy it. Only a collaborator opens a pull request, so anyone else files an [issue][issues-link].
   - Dependabot targets `main` and `develop` in parallel and auto-merges once the required check passes.
   - See [`WORKFLOW.md`](WORKFLOW.md) for the CI/CD contract and [`OPERATIONS.md`](OPERATIONS.md) for the release runbooks.
 - **Code style**:
