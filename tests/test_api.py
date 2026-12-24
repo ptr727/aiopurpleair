@@ -1,17 +1,15 @@
-# pyright: reportArgumentType=false, reportAttributeAccessIssue=false
-# aresponses is an untyped mock server; its add()/response-object stubs are
-# incomplete, so pyright mistypes the string patterns and the response helper.
 """Define tests for the API object."""
 
 from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from typing import Any
 from unittest.mock import MagicMock
 
 import aiohttp
+import aiohttp.web_response
 import pytest
-from aresponses import ResponsesMockServer
 
 from aiopurpleair import API
 from aiopurpleair.errors import (
@@ -50,7 +48,7 @@ from aiopurpleair.errors import (
     raise_error,
 )
 from aiopurpleair.models.keys import ApiKeyType, GetKeysResponse
-from tests.common import TEST_API_KEY, load_fixture
+from tests.common import TEST_API_KEY, MockServer, load_fixture
 
 
 @pytest.mark.asyncio
@@ -64,7 +62,7 @@ from tests.common import TEST_API_KEY, load_fixture
     ],
 )
 async def test_api_error(
-    aresponses: ResponsesMockServer,
+    aresponses: MockServer,
     err_type: type[RequestError],
     error_fixture_filename: str,
     status_code: int,
@@ -167,7 +165,7 @@ async def test_api_error(
     ],
 )
 async def test_api_error_codes(
-    aresponses: ResponsesMockServer,
+    aresponses: MockServer,
     error_code: str,
     err_type: type[PurpleAirError],
     base_type: type[PurpleAirError],
@@ -214,7 +212,7 @@ async def test_api_error_codes(
     aresponses.assert_plan_strictly_followed()
 
 
-async def test_api_error_payload_with_http_200(aresponses: ResponsesMockServer) -> None:
+async def test_api_error_payload_with_http_200(aresponses: MockServer) -> None:
     """Test that an error payload raises its subclass on an HTTP 200 response.
 
     Since API 1.2.2, DataInitializingError arrives with HTTP 200 rather than
@@ -292,7 +290,7 @@ def test_raise_error_surfaces_http_error_without_payload() -> None:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("use_session", [True, False])
-async def test_check_api_key(aresponses: ResponsesMockServer, use_session: bool) -> None:
+async def test_check_api_key(aresponses: MockServer, use_session: bool) -> None:
     """Test the GET /keys endpoint.
 
     Args:
@@ -322,13 +320,13 @@ async def test_check_api_key(aresponses: ResponsesMockServer, use_session: bool)
 
 
 @pytest.mark.asyncio
-async def test_check_api_key_validation_error(aresponses: ResponsesMockServer) -> None:
+async def test_check_api_key_validation_error(aresponses: MockServer) -> None:
     """Test the GET /keys endpoint, returning a validation error.
 
     Args:
         aresponses: An aresponses server.
     """
-    raw_response = json.loads(load_fixture("get_keys_response.json"))
+    raw_response: Any = json.loads(load_fixture("get_keys_response.json"))
     raw_response["api_key_type"] = "FAKE"
 
     aresponses.add(
@@ -348,7 +346,7 @@ async def test_check_api_key_validation_error(aresponses: ResponsesMockServer) -
 
 
 @pytest.mark.asyncio
-async def test_async_request_non_json_body(aresponses: ResponsesMockServer) -> None:
+async def test_async_request_non_json_body(aresponses: MockServer) -> None:
     """A 2xx response with a non-JSON body raises RequestError, not a raw JSONDecodeError.
 
     Args:

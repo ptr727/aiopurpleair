@@ -10,7 +10,7 @@ name: Publish project release action
 # Any other actor pushing to main is annotated and does not publish, a renamed or newly installed App included.
 # That annotation is required rather than incidental, since a release bot under a new identity would otherwise stop publishing silently.
 # The push trigger is main-only and filtered to the shipped inputs in on.push.paths below.
-# Those are the library source, the package metadata, the version floor, and the locked dependency set.
+# Those are every file the package ships, the version floor, and the locked dependency set.
 # The locked dependency set is listed because a PyPI release cannot be re-pushed for the same version.
 # A dependency bump must therefore republish to keep the declared dependencies current, closing the stale dependency window.
 # A develop prerelease is a deliberate dispatch rather than a consequence of a merge.
@@ -18,8 +18,13 @@ name: Publish project release action
 on:
   push:
     branches: [main]
+    # Every file the package ships is an input (D1.1), so this list matches the pull request filter in test-pull-request.yml.
     paths:
       - 'src/aiopurpleair/**'
+      - 'README.md'
+      - 'LICENSE'
+      - 'NOTICE'
+      - '.gitignore'
       - 'pyproject.toml'
       - 'version.json'
       - 'uv.lock'
@@ -40,7 +45,7 @@ jobs:
   # Hosted in the hub rather than carried, so the policy has one definition across the fleet.
   plan:
     name: Plan release job
-    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@aae843c9953a6b8fb1e43799f5101f2e5612e210 # 2.0.1930
+    uses: ptr727/ProjectTemplate/.github/workflows/publish-plan-task.yml@438acec4d44fe46177a2c70e74e2eb7794fd1f41 # 2.0.1940
     with:
       event_name: ${{ github.event_name }}
       actor: ${{ github.actor }}
@@ -51,7 +56,7 @@ jobs:
     name: Validate job
     needs: [plan]
     if: ${{ needs.plan.outputs.publish == 'true' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@aae843c9953a6b8fb1e43799f5101f2e5612e210 # 2.0.1930
+    uses: ptr727/ProjectTemplate/.github/workflows/validate-task.yml@438acec4d44fe46177a2c70e74e2eb7794fd1f41 # 2.0.1940
     permissions:
       contents: read
       pull-requests: read
@@ -68,7 +73,7 @@ jobs:
     name: Publish project release job
     needs: [plan, validate]
     if: ${{ needs.plan.outputs.publish == 'true' && needs.validate.result == 'success' }}
-    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@aae843c9953a6b8fb1e43799f5101f2e5612e210 # 2.0.1930
+    uses: ptr727/ProjectTemplate/.github/workflows/build-release-task.yml@438acec4d44fe46177a2c70e74e2eb7794fd1f41 # 2.0.1940
     permissions:
       contents: write
       actions: write

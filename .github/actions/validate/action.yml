@@ -2,8 +2,7 @@
 # It exists for one check.
 # The hub's lint job runs mypy or pyright and never both, taking mypy wherever a pyproject declares [tool.mypy], which this one does.
 # Adopting that task alone would therefore drop pyright silently, and the hub's own comment names this hook as where a repository wanting both enforced puts the second.
-# The two are not redundant here, mypy being strict over the shipped surface (src) while pyright covers src and tests through its pyproject include.
-# Dropping pyright would stop type-checking the test suite entirely.
+# Both are strict over src, tests, and scripts, mypy with the pydantic plugin and pyright as the engine the editor runs.
 name: Validate repository (aiopurpleair)
 description: Pyright, which the hub lint job skips because mypy takes precedence.
 

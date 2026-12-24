@@ -1,6 +1,3 @@
-# pyright: reportArgumentType=false, reportAttributeAccessIssue=false
-# aresponses is an untyped mock server; its add()/response-object stubs are
-# incomplete, so pyright mistypes the string patterns and the response helper.
 """Define tests for sensor endpoints."""
 
 from __future__ import annotations
@@ -9,15 +6,15 @@ import json
 from datetime import UTC, datetime
 
 import aiohttp
+import aiohttp.web_response
 import pytest
-from aresponses import ResponsesMockServer
 
 from aiopurpleair import API
 from aiopurpleair.const import ChannelFlag, ChannelState, LocationType
 from aiopurpleair.endpoints.sensors import NearbySensorResult
 from aiopurpleair.errors import InvalidRequestError
 from aiopurpleair.models.sensors import SensorModel
-from tests.common import TEST_API_KEY, load_fixture
+from tests.common import TEST_API_KEY, MockServer, load_fixture
 
 
 @pytest.mark.asyncio
@@ -82,7 +79,7 @@ from tests.common import TEST_API_KEY, load_fixture
     ],
 )
 async def test_get_nearby_sensors(
-    aresponses: ResponsesMockServer,
+    aresponses: MockServer,
     limit_results: int | None,
     output: list[NearbySensorResult],
 ) -> None:
@@ -116,7 +113,7 @@ async def test_get_nearby_sensors(
 
 @pytest.mark.asyncio
 async def test_get_sensor(  # pylint: disable=too-many-statements
-    aresponses: ResponsesMockServer,
+    aresponses: MockServer,
 ) -> None:
     """Test the GET /sensors/:sensor_index endpoint.
 
@@ -262,7 +259,7 @@ async def test_get_sensor(  # pylint: disable=too-many-statements
 
 
 @pytest.mark.asyncio
-async def test_get_sensor_validation_error(aresponses: ResponsesMockServer) -> None:
+async def test_get_sensor_validation_error(aresponses: MockServer) -> None:
     """Test the GET /sensors/:sensor_index endpoint, returning a validation error.
 
     Args:
@@ -278,7 +275,7 @@ async def test_get_sensor_validation_error(aresponses: ResponsesMockServer) -> N
 
 
 @pytest.mark.asyncio
-async def test_get_sensors(aresponses: ResponsesMockServer) -> None:
+async def test_get_sensors(aresponses: MockServer) -> None:
     """Test the GET /sensors endpoint.
 
     Args:
@@ -337,7 +334,7 @@ async def test_get_sensors(aresponses: ResponsesMockServer) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_sensors_validation_error(aresponses: ResponsesMockServer) -> None:
+async def test_get_sensors_validation_error(aresponses: MockServer) -> None:
     """Test the GET /sensors endpoint, returning a validation error.
 
     Args:
@@ -353,7 +350,7 @@ async def test_get_sensors_validation_error(aresponses: ResponsesMockServer) -> 
 
 
 @pytest.mark.asyncio
-async def test_get_sensor_history(aresponses: ResponsesMockServer) -> None:
+async def test_get_sensor_history(aresponses: MockServer) -> None:
     """Test the GET /sensors/:sensor_index/history endpoint.
 
     Args:
@@ -397,7 +394,7 @@ async def test_get_sensor_history(aresponses: ResponsesMockServer) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_sensor_history_csv(aresponses: ResponsesMockServer) -> None:
+async def test_get_sensor_history_csv(aresponses: MockServer) -> None:
     """Test the GET /sensors/:sensor_index/history/csv endpoint.
 
     Args:
@@ -426,7 +423,7 @@ async def test_get_sensor_history_csv(aresponses: ResponsesMockServer) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_sensor_history_validation_error(aresponses: ResponsesMockServer) -> None:
+async def test_get_sensor_history_validation_error(aresponses: MockServer) -> None:
     """Test the sensor history endpoints reject an unknown field before requesting.
 
     Args:
