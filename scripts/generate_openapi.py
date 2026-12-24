@@ -30,6 +30,7 @@ import re
 import sys
 import urllib.request
 from html.parser import HTMLParser
+from typing import Any, cast
 
 BASE_URL = "https://api.purpleair.com/v1"
 
@@ -50,7 +51,8 @@ def fetch(url: str) -> str:
     """Fetch a URL and return its text body."""
     req = urllib.request.Request(url, headers={"User-Agent": "aiopurpleair-openapi-generator"})
     with urllib.request.urlopen(req, timeout=20) as response:
-        return response.read().decode("utf-8")
+        body: bytes = response.read()
+        return body.decode("utf-8")
 
 
 def read_text(path: str) -> str:
@@ -59,7 +61,7 @@ def read_text(path: str) -> str:
         return handle.read()
 
 
-def parse_apidoc(text: str) -> object:
+def parse_apidoc(text: str) -> Any:
     """Parse an apiDoc ``define(<json>);`` file into a Python object."""
     body = re.sub(r"^\s*define\(", "", text.strip())
     body = re.sub(r"\)\s*;?\s*$", "", body)
@@ -94,7 +96,7 @@ def schema_type(apidoc_type: str | None) -> str:
     return TYPE_MAP.get(apidoc_type.strip().lower().split("[")[0], "string")
 
 
-def extract_versions(api: list[dict], project: object) -> tuple[str, str]:
+def extract_versions(api: list[dict[str, Any]], project: object) -> tuple[str, str]:
     """Return ``(api_version, build_version)``.
 
     ``api_version`` is the highest semver in the ``welcome`` changelog;
@@ -102,23 +104,24 @@ def extract_versions(api: list[dict], project: object) -> tuple[str, str]:
     """
     build_version = ""
     if isinstance(project, dict):
-        build_version = str(project.get("version", ""))
+        build_version = str(cast(dict[str, Any], project).get("version", ""))
     found: set[tuple[int, ...]] = set()
     for entry in api:
         group = (entry.get("group", "") + entry.get("name", "")).lower()
         if "welcome" in group:
-            for match in re.findall(r"\b(\d+\.\d+\.\d+)\b", json.dumps(entry)):
+            versions: list[str] = re.findall(r"\b(\d+\.\d+\.\d+)\b", json.dumps(entry))
+            for match in versions:
                 found.add(tuple(int(part) for part in match.split(".")))
     api_version = ".".join(map(str, max(found))) if found else (build_version or "0.0.0")
     return api_version, build_version
 
 
-def build_spec(api: list[dict], project: object) -> dict:
+def build_spec(api: list[dict[str, Any]], project: object) -> dict[str, Any]:
     """Reconstruct an OpenAPI 3.0.3 spec dict from apiDoc entries."""
     api_version, build_version = extract_versions(api, project)
     field_catalog: dict[str, str] = {}
     error_codes: dict[str, str] = {}
-    paths: dict[str, dict] = {}
+    paths: dict[str, dict[str, Any]] = {}
 
     for entry in api:
         method = (entry.get("type") or "").strip().lower()
@@ -129,14 +132,16 @@ def build_spec(api: list[dict], project: object) -> dict:
             continue
 
         oa_path = re.sub(r":(\w+)", r"{\1}", url)
-        path_params = set(re.findall(r"\{(\w+)\}", oa_path))
+        path_params: set[str] = set(re.findall(r"\{(\w+)\}", oa_path))
 
-        parameters: list[dict] = []
-        body_props: dict[str, dict] = {}
+        parameters: list[dict[str, Any]] = []
+        body_props: dict[str, dict[str, str]] = {}
         # apiDoc repeats shared params (e.g. the path id) across a POST's
         # mutually-exclusive body variants, so dedupe by (location, name).
         seen: set[tuple[str, str]] = set()
-        for fields in (entry.get("parameter") or {}).get("fields", {}).values():
+        parameter: dict[str, Any] = entry.get("parameter") or {}
+        parameter_groups: dict[str, list[dict[str, Any]]] = parameter.get("fields", {})
+        for fields in parameter_groups.values():
             for field in fields:
                 name = clean(field.get("field"))
                 if not name or name == "-":
@@ -155,15 +160,17 @@ def build_spec(api: list[dict], project: object) -> dict:
                     if ("query", name) in seen:
                         continue
                     seen.add(("query", name))
-                    param = {"name": name, "in": "query", "description": desc, "schema": {"type": typ}}
+                    param: dict[str, Any] = {"name": name, "in": "query", "description": desc, "schema": {"type": typ}}
                     if required:
                         param["required"] = True
                     parameters.append(param)
                 elif name not in body_props:
                     body_props[name] = {"type": typ, "description": desc}
 
-        responses: dict[str, dict] = {}
-        for group, fields in (entry.get("success") or {}).get("fields", {}).items():
+        responses: dict[str, dict[str, Any]] = {}
+        success: dict[str, Any] = entry.get("success") or {}
+        success_groups: dict[str, list[dict[str, Any]]] = success.get("fields", {})
+        for group, fields in success_groups.items():
             if "sensor data field" in group.lower():
                 for field in fields:
                     field_catalog.setdefault(clean(field.get("field")), clean(field.get("description")))
@@ -185,7 +192,9 @@ def build_spec(api: list[dict], project: object) -> dict:
                         "description": clean(field.get("description")),
                     }
 
-        for fields in (entry.get("error") or {}).get("fields", {}).values():
+        error: dict[str, Any] = entry.get("error") or {}
+        error_groups: dict[str, list[dict[str, Any]]] = error.get("fields", {})
+        for fields in error_groups.values():
             for field in fields:
                 name = clean(field.get("field"))
                 if name and name != "-":
@@ -198,7 +207,7 @@ def build_spec(api: list[dict], project: object) -> dict:
             "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}},
         }
 
-        operation: dict = {
+        operation: dict[str, Any] = {
             "operationId": clean(entry.get("name")),
             "summary": clean(entry.get("title")),
             "description": clean(entry.get("description")),
@@ -264,12 +273,12 @@ def main() -> int:
 
     data_text = read_text(args.data) if args.data else fetch(f"{args.host}/api_data.js")
     project_text = read_text(args.project) if args.project else fetch(f"{args.host}/api_project.js")
-    api = parse_apidoc(data_text)["api"]
-    project = parse_apidoc(project_text)
+    api: list[dict[str, Any]] = parse_apidoc(data_text)["api"]
+    project: Any = parse_apidoc(project_text)
 
     spec = build_spec(api, project)
 
-    out_path = args.out
+    out_path: str = args.out
     try:
         import yaml
 

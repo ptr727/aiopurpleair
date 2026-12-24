@@ -44,8 +44,7 @@
             "command": "uv",
             "args": [
                 "run",
-                "mypy",
-                "src"
+                "mypy"
             ],
             "problemMatcher": [],
             "presentation": {

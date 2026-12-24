@@ -1,25 +1,23 @@
-# pyright: reportArgumentType=false, reportAttributeAccessIssue=false
-# aresponses is an untyped mock server; its add()/response-object stubs are
-# incomplete, so pyright mistypes the string patterns and the response helper.
 """Define tests for organization endpoints."""
 
 from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from typing import Any
 
 import aiohttp
+import aiohttp.web_response
 import pytest
-from aresponses import ResponsesMockServer
 
 from aiopurpleair import API
 from aiopurpleair.errors import RequestError
 from aiopurpleair.models.organizations import GetOrganizationResponse
-from tests.common import TEST_API_KEY, load_fixture
+from tests.common import TEST_API_KEY, MockServer, load_fixture
 
 
 @pytest.mark.asyncio
-async def test_get_organization(aresponses: ResponsesMockServer) -> None:
+async def test_get_organization(aresponses: MockServer) -> None:
     """Test the GET /organization endpoint.
 
     Args:
@@ -50,14 +48,14 @@ async def test_get_organization(aresponses: ResponsesMockServer) -> None:
 
 @pytest.mark.asyncio
 async def test_get_organization_validation_error(
-    aresponses: ResponsesMockServer,
+    aresponses: MockServer,
 ) -> None:
     """Test the GET /organization endpoint, returning a validation error.
 
     Args:
         aresponses: An aresponses server.
     """
-    raw_response = json.loads(load_fixture("get_organization_response.json"))
+    raw_response: Any = json.loads(load_fixture("get_organization_response.json"))
     raw_response["remaining_points"] = "not-a-number"
 
     aresponses.add(

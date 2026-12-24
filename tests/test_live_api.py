@@ -2,7 +2,7 @@
 
 These tests hit the live API with real credentials, so they are excluded from
 the default suite. They run only when ``AIOPURPLEAIR_LIVE_TESTS=1`` is set and
-credentials are available. Those come from a dotenv file ``_load_env()`` finds,
+credentials are available. Those come from a dotenv file ``load_env()`` finds,
 or from the environment. See OPERATIONS.md "Live API Validation".
 
 Run::
@@ -13,61 +13,21 @@ Run::
 from __future__ import annotations
 
 import asyncio
-import io
 import os
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from dotenv import dotenv_values
 
 from aiopurpleair import API
 from aiopurpleair.const import SENSOR_FIELDS
 from aiopurpleair.errors import ApiDisabledError, GroupNotFoundError, NotFoundError
 from aiopurpleair.models.keys import ApiKeyType
-
-_HOST_ENV_PARTS = (".secrets", "aiopurpleair_live_test.env")
-
-
-def _load_env() -> dict[str, str]:
-    """Merge the environment with a dotenv credentials file, refusing an unreadable one.
-
-    The file is the path in ``AIOPURPLEAIR_TEST_ENV`` when set, which must exist.
-    Otherwise it is the first that exists of the repository-root ``.env.test`` and
-    ``~/.secrets/aiopurpleair_live_test.env``, and neither existing loads no file.
-    """
-    values = dict(os.environ)
-    named = os.environ.get("AIOPURPLEAIR_TEST_ENV")
-    candidates = (
-        [Path(named)]
-        if named
-        else [Path(__file__).resolve().parent.parent / ".env.test", Path.home().joinpath(*_HOST_ENV_PARTS)]
-    )
-    for path in candidates:
-        try:
-            text = path.read_text(encoding="utf-8")
-        except FileNotFoundError:
-            if named:
-                raise RuntimeError(
-                    f"AIOPURPLEAIR_TEST_ENV names {path}, which does not exist: fix or unset it, then re-run"
-                ) from None
-            continue
-        except (OSError, UnicodeDecodeError) as err:
-            reason = err.strerror if isinstance(err, OSError) else f"not valid UTF-8 ({err.reason})"
-            raise RuntimeError(f"cannot read credentials file {path}: {reason}: fix it, then re-run") from err
-        break
-    else:
-        return values
-    for key, value in dotenv_values(stream=io.StringIO(text), interpolate=False).items():
-        if value is not None:
-            values.setdefault(key, value)
-    return values
-
+from tests.live_env import load_env
 
 _LIVE = os.environ.get("AIOPURPLEAIR_LIVE_TESTS") == "1"
-_ENV = _load_env() if _LIVE else {}
+_ENV = load_env() if _LIVE else {}
 # All READ keys to exercise: the primary and an optional second account. Both
 # are checked because they hit different account states (e.g. a positive vs an
 # overdrawn/negative points balance).
