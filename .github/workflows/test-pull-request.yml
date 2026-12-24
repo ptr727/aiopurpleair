@@ -100,7 +100,7 @@ jobs:
   # That context is applied from the hub's payloads, of which this repository carries no copy.
   # Renaming it starts at the hub rather than here, so a local rename alone leaves every pull request unmergeable.
   # See OPERATIONS.md "Release-Train Invariants".
-  # It must succeed, not merely not-fail.
+  # Every job it needs must succeed, except that a skipped smoke-build passes.
   # Only a pull_request run takes that name.
   # So a dispatch run on a pull request's head cannot post the required check without that pull request's gates.
   check-workflow-status:
