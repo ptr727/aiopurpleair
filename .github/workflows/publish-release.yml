@@ -10,7 +10,7 @@ name: Publish project release action
 # Any other actor pushing to main is annotated and does not publish, a renamed or newly installed App included.
 # That annotation is required rather than incidental, since a release bot under a new identity would otherwise stop publishing silently.
 # The push trigger is main-only and filtered to the shipped inputs in on.push.paths below.
-# Those are the library source, the package metadata, the version floor, and the locked dependency set.
+# Those are every file the package ships, the version floor, and the locked dependency set.
 # The locked dependency set is listed because a PyPI release cannot be re-pushed for the same version.
 # A dependency bump must therefore republish to keep the declared dependencies current, closing the stale dependency window.
 # A develop prerelease is a deliberate dispatch rather than a consequence of a merge.
@@ -18,8 +18,13 @@ name: Publish project release action
 on:
   push:
     branches: [main]
+    # Every file the package ships is an input (D1.1), so this list matches the pull request filter in test-pull-request.yml.
     paths:
       - 'src/aiopurpleair/**'
+      - 'README.md'
+      - 'LICENSE'
+      - 'NOTICE'
+      - '.gitignore'
       - 'pyproject.toml'
       - 'version.json'
       - 'uv.lock'

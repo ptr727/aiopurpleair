@@ -63,7 +63,7 @@ path = "src/aiopurpleair/_version.py"
 packages = ["src/aiopurpleair"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "README.md", "LICENSE", "NOTICE", "pyproject.toml"]
+include = ["src", "README.md", "LICENSE", "NOTICE", "pyproject.toml"]
 
 # --- Tooling: latest versions, analysis targeted at the 3.13 floor so 3.13
 # compatibility is statically enforced while CI exercises 3.13 and 3.14. ---
