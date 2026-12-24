@@ -49,7 +49,6 @@ jobs:
           filters: |
             release:
               - 'src/aiopurpleair/**'
-              - 'tests/**'
               - 'README.md'
               - 'LICENSE'
               - 'NOTICE'

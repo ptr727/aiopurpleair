@@ -21,7 +21,6 @@ on:
     # Every file the package ships is an input (D1.1), so this list matches the pull request filter in test-pull-request.yml.
     paths:
       - 'src/aiopurpleair/**'
-      - 'tests/**'
       - 'README.md'
       - 'LICENSE'
       - 'NOTICE'
