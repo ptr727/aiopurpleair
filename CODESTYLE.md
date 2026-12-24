@@ -36,7 +36,7 @@ Each language defines a **clean-compile** verification: the combination of build
 - **A new port is not a license to silence diagnostics.** Brownfield / just-ported status never justifies relaxing analyzer or linter severities or muting newly surfaced warnings. Fix them.
 - **Suppress only genuine false-positives or deliberate, documented exceptions**, always at the **narrowest scope that fits**, in this order of preference:
   1. An **in-code annotation on the specific symbol**, with a justification, in the language's attribute/comment form, never a blanket pragma spanning a region.
-  2. The **owning project's local config** when the exception is project-wide for one project (e.g. a test project's own `.editorconfig` / `pyproject.toml`).
+  2. The **owning project's local config** when the exception is project-wide for one project (e.g. a test project's own `.editorconfig` / `pyproject.toml`). A Python type checker's rules never take this step or the next, beyond the one entry the `python-codestyle` Skill allows.
   3. The **root / shared config** only when the suppression is genuinely applicable to **every** project in the repo.
 - **Never blanket-relax a batch of rules project-wide** to get a port to build. The per-language mechanics (which attribute, which config key) are in the Skill a language section names, where it names one.
 
@@ -160,12 +160,12 @@ Use each tool's official casing in task labels, docs, and prose: `uv`, `ruff`, `
 |---|---|---|
 | [uv][uv] | environment + dependency management, build driver | `pyproject.toml` `[dependency-groups]`, `uv.lock` |
 | [ruff][ruff] | lint + format + import sort | `pyproject.toml` `[tool.ruff]` |
-| [mypy][mypy] | strict type gate (shipped surface) | `pyproject.toml` `[tool.mypy]` |
-| [pyright][pyright] | type checker (src + tests) | `pyproject.toml` `[tool.pyright]` |
+| [mypy][mypy] | strict type gate | `pyproject.toml` `[tool.mypy]` |
+| [pyright][pyright] | strict type gate, the engine the editor runs | `pyproject.toml` `[tool.pyright]` |
 | [pytest][pytest] | test runner + coverage | `pyproject.toml` `[tool.pytest.ini_options]`, `[tool.coverage.*]` |
 | [syrupy][syrupy] | snapshot assertions | via pytest |
 
-Two type checkers run, and **both are gates**. `mypy` runs `strict = true` over **`src`** only - the shipped library surface. `pyright` runs over **`src` and `tests`** (its `include`), with `strict = ["src"]` so the public surface is held to strict mode while tests stay at standard mode (fixtures, fakes, and parametrize args are commonly looser). Both must be clean.
+Two type checkers run, and **both are gates**. `mypy` runs `strict = true` over **`src`, `tests`, and `scripts`** (its `files`). `pyright` runs `typeCheckingMode = "strict"` over the same three trees (its `include`). Tests and helper scripts are held to the same mode as the library. Both must be clean.
 
 **The root `.python-version` selects the Python line, `3.13`, the `requires-python` floor.** uv reads it for every local `uv run`, and the hub's tasks fall back to it where a caller passes no `python-versions`. **Tools target the 3.13 floor.** `ruff` `target-version = "py313"`, `mypy` `python_version = "3.13"`, and `pyright` `pythonVersion = "3.13"` all pin the analysis to that interpreter. So 3.13 compatibility is statically enforced, while CI's pytest matrix exercises both **3.13 and 3.14**.
 
@@ -179,12 +179,12 @@ uv run ruff format            # apply formatting
 uv run ruff check --fix       # apply safe lint autofixes
 uv run ruff check             # lint (verify)
 uv run ruff format --check    # format (verify)
-uv run mypy src               # strict type gate, shipped surface only
-uv run pyright                # type-check src + tests (strict on src)
+uv run mypy                   # strict type gate: src, tests, scripts
+uv run pyright                # strict type gate: src, tests, scripts
 uv run pytest                 # tests, with 100% coverage enforced
 ```
 
-The Python clean-compile (see [Clean-Compile Verification](#clean-compile-verification)) is the verify set: `uv run ruff check` + `uv run ruff format --check` + `uv run mypy src` + `uv run pyright` + `uv run pytest`. Run it before committing - `ruff` alone does **not** cover `mypy` or `pyright`, both of which are CI gates. CI runs the same checks as the authoritative backstop.
+The Python clean-compile (see [Clean-Compile Verification](#clean-compile-verification)) is the verify set: `uv run ruff check` + `uv run ruff format --check` + `uv run mypy` + `uv run pyright` + `uv run pytest`. Run it before committing, since `ruff` alone does **not** cover `mypy` or `pyright`, both of which are CI gates. CI runs the same checks as the authoritative backstop.
 
 ### Layout
 
@@ -228,9 +228,9 @@ tests/
 
 #### Type Hints
 
-- **Everything is typed.** `mypy src` (strict, with `warn_unreachable` and the pydantic plugin) and `pyright` (strict on `src`) are both CI gates. Both must be clean.
+- **Everything is typed.** `mypy` (strict, with `warn_unreachable` and the pydantic plugin) and `pyright` (strict) are both CI gates over `src`, `tests`, and `scripts`. Both must be clean.
 - **Use modern syntax**: `list[int]` not `List[int]`, `dict[str, X]` not `Dict[str, X]`, `X | None` not `Optional[X]`. Use `from __future__ import annotations` only when needed for forward references (the codebase uses it where models reference each other).
-- **Don't add `# type: ignore` without a comment** explaining the constraint. If a recurring false positive needs suppression, configure it project-wide in `[tool.mypy]` / `[tool.pyright]` rather than scattering inline markers.
+- **First-party code is fixed, never excepted.** A type error in it is corrected in the code. For a third-party library with missing or partial types, follow the order in the `python-codestyle` Skill "Type hints". Its last step is a per-line ignore that names its rule and its reason. No type rule is switched off project-wide, and no file or folder is excluded to get past one.
 
 #### Naming
 
@@ -280,7 +280,7 @@ The package version lives nowhere in the committed tree as a real number: `src/a
 Before pushing or opening a PR:
 
 - VS Code's **Problems** pane should be quiet for the files you touched. The relevant linters are ruff (via the `charliermarsh.ruff` extension) and pyright (via the `ms-python.python` extension's bundled Pylance).
-- CI runs the same verify set through the hub's validate task rather than as local steps, and the invocations differ from the local ones while the coverage matches. `ruff check` and `ruff format --check` run in its `lint` job, `mypy` runs there bare, targeted by `files = ["src"]` in `pyproject.toml` rather than by a path argument, `pytest` runs in its `unit-test` job, and `pyright` runs in this repository's own `.github/actions/validate` hook, because that job takes `mypy` or `pyright` and never both. It remains the authoritative gate.
+- CI runs the same verify set through the hub's validate task rather than as local steps. The invocations differ from the local ones while the coverage matches. `ruff check` and `ruff format --check` run in its `lint` job, `mypy` runs there bare, targeted by `files = ["src", "tests", "scripts"]` in `pyproject.toml`. `pytest` runs in its `unit-test` job. `pyright` runs in this repository's own `.github/actions/validate` hook, because the `lint` job takes `mypy` or `pyright` and never both. It remains the authoritative gate.
 - Markdown in this directory follows the repo-wide [Markdown and Spelling](#markdown-and-spelling) rules.
 
 ## Shell
