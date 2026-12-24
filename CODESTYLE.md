@@ -279,7 +279,7 @@ The package version lives nowhere in the committed tree as a real number: `src/a
 
 Before pushing or opening a PR:
 
-- VS Code's **Problems** pane should be quiet for the files you touched. The relevant linters are ruff (via the `charliermarsh.ruff` extension) and pyright (via the `ms-python.python` extension's bundled Pylance).
+- VS Code's **Problems** pane should be quiet for the files you touched. The relevant linters are ruff, mypy, and pyright. Their extensions are `charliermarsh.ruff`, `ms-python.mypy-type-checker`, and the Pylance that `ms-python.python` bundles.
 - CI runs the same verify set through the hub's validate task rather than as local steps. The invocations differ from the local ones while the coverage matches. `ruff check` and `ruff format --check` run in its `lint` job, `mypy` runs there bare, targeted by `files = ["src", "tests", "scripts"]` in `pyproject.toml`. `pytest` runs in its `unit-test` job. `pyright` runs in this repository's own `.github/actions/validate` hook, because the `lint` job takes `mypy` or `pyright` and never both. It remains the authoritative gate.
 - Markdown in this directory follows the repo-wide [Markdown and Spelling](#markdown-and-spelling) rules.
 
