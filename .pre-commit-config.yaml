@@ -16,37 +16,37 @@ repos:
         language: system
         types: [python]
       - id: mypy-linux
-        name: mypy (strict, src, linux)
+        name: mypy (strict, linux)
         entry: uv run mypy --platform linux
         language: system
         types: [python]
         pass_filenames: false
       - id: mypy-darwin
-        name: mypy (strict, src, darwin)
+        name: mypy (strict, darwin)
         entry: uv run mypy --platform darwin
         language: system
         types: [python]
         pass_filenames: false
       - id: mypy-win32
-        name: mypy (strict, src, win32)
+        name: mypy (strict, win32)
         entry: uv run mypy --platform win32
         language: system
         types: [python]
         pass_filenames: false
       - id: pyright-linux
-        name: pyright (src + tests, Linux)
+        name: pyright (strict, Linux)
         entry: uv run pyright --pythonplatform Linux
         language: system
         types: [python]
         pass_filenames: false
       - id: pyright-darwin
-        name: pyright (src + tests, Darwin)
+        name: pyright (strict, Darwin)
         entry: uv run pyright --pythonplatform Darwin
         language: system
         types: [python]
         pass_filenames: false
       - id: pyright-windows
-        name: pyright (src + tests, Windows)
+        name: pyright (strict, Windows)
         entry: uv run pyright --pythonplatform Windows
         language: system
         types: [python]

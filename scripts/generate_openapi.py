@@ -109,7 +109,8 @@ def extract_versions(api: list[dict[str, Any]], project: object) -> tuple[str, s
     for entry in api:
         group = (entry.get("group", "") + entry.get("name", "")).lower()
         if "welcome" in group:
-            for match in re.findall(r"\b(\d+\.\d+\.\d+)\b", json.dumps(entry)):
+            versions: list[str] = re.findall(r"\b(\d+\.\d+\.\d+)\b", json.dumps(entry))
+            for match in versions:
                 found.add(tuple(int(part) for part in match.split(".")))
     api_version = ".".join(map(str, max(found))) if found else (build_version or "0.0.0")
     return api_version, build_version
@@ -131,7 +132,7 @@ def build_spec(api: list[dict[str, Any]], project: object) -> dict[str, Any]:
             continue
 
         oa_path = re.sub(r":(\w+)", r"{\1}", url)
-        path_params = set(re.findall(r"\{(\w+)\}", oa_path))
+        path_params: set[str] = set(re.findall(r"\{(\w+)\}", oa_path))
 
         parameters: list[dict[str, Any]] = []
         body_props: dict[str, dict[str, str]] = {}
@@ -277,7 +278,7 @@ def main() -> int:
 
     spec = build_spec(api, project)
 
-    out_path = args.out
+    out_path: str = args.out
     try:
         import yaml
 
