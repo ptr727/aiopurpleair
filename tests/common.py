@@ -3,8 +3,21 @@
 from __future__ import annotations
 
 import os
+from typing import Protocol
+
+from aiohttp import web
 
 TEST_API_KEY = "abcde12345"
+
+
+class MockServer(Protocol):
+    """The part of the untyped ``aresponses`` fixture these tests call."""
+
+    def add(self, host_pattern: str, path_pattern: str, method_pattern: str, *, response: web.StreamResponse) -> None:
+        """Queue a response for a matching request."""
+
+    def assert_plan_strictly_followed(self) -> None:
+        """Fail unless every queued response was requested, in order."""
 
 
 def load_fixture(filename: str) -> str:

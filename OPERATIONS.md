@@ -11,8 +11,8 @@ Run the full gate set before pushing. `ruff` alone covers neither `mypy` nor `py
 ```sh
 uv run ruff check              # lint
 uv run ruff format --check     # format verify
-uv run mypy src                # strict, shipped surface only
-uv run pyright                 # src + tests, strict on src
+uv run mypy                    # strict: src, tests, scripts
+uv run pyright                 # strict: src, tests, scripts
 uv run pytest                  # tests, with a 100% coverage gate
 ```
 
@@ -60,7 +60,7 @@ The default suite is fully mocked (aresponses + syrupy) and hits no network. [`t
 
 ### Add a Feature or Fix a Bug
 
-Feature branch from `develop`, then code plus tests, then `uv run ruff format` and `uv run ruff check --fix`, then `uv run mypy src` and `uv run pyright`, then `uv run pytest`, then a pull request against `develop` with a descriptive title.
+Feature branch from `develop`, then code plus tests, then `uv run ruff format` and `uv run ruff check --fix`, then `uv run mypy` and `uv run pyright`, then `uv run pytest`. Then open a pull request against `develop` with a descriptive title.
 
 ### Cut a Stable Release
 

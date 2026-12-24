@@ -103,7 +103,7 @@ class API:
                 payload: dict[str, Any] = {}
                 if text:
                     try:
-                        parsed = json.loads(text)
+                        parsed: Any = json.loads(text)
                     except json.JSONDecodeError:
                         parsed = None
                     if isinstance(parsed, dict):
@@ -145,7 +145,7 @@ class API:
         text = await self._async_send(method, endpoint, **kwargs)
 
         try:
-            data = json.loads(text)
+            data: Any = json.loads(text)
         except json.JSONDecodeError as err:
             raise RequestError(f"Non-JSON response from {endpoint}: {err}") from err
 

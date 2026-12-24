@@ -1,26 +1,24 @@
-# pyright: reportArgumentType=false, reportAttributeAccessIssue=false
-# aresponses is an untyped mock server; its add()/response-object stubs are
-# incomplete, so pyright mistypes the string patterns and the response helper.
 """Define tests for group endpoints."""
 
 from __future__ import annotations
 
 import json
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
 import aiohttp
+import aiohttp.web_response
 import pytest
-from aresponses import ResponsesMockServer
 
 from aiopurpleair import API
 from aiopurpleair.const import LocationType
 from aiopurpleair.errors import InvalidRequestError
 from aiopurpleair.models.sensors import SensorModel
-from tests.common import TEST_API_KEY, load_fixture
+from tests.common import TEST_API_KEY, MockServer, load_fixture
 
 
 @pytest.mark.asyncio
-async def test_get_groups(aresponses: ResponsesMockServer) -> None:
+async def test_get_groups(aresponses: MockServer) -> None:
     """Test the GET /groups endpoint.
 
     Args:
@@ -48,7 +46,7 @@ async def test_get_groups(aresponses: ResponsesMockServer) -> None:
 
 
 @pytest.mark.asyncio
-async def test_create_group(aresponses: ResponsesMockServer) -> None:
+async def test_create_group(aresponses: MockServer) -> None:
     """Test the POST /groups endpoint.
 
     Args:
@@ -72,7 +70,7 @@ async def test_create_group(aresponses: ResponsesMockServer) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_group(aresponses: ResponsesMockServer) -> None:
+async def test_get_group(aresponses: MockServer) -> None:
     """Test the GET /groups/:group_id endpoint.
 
     Args:
@@ -98,7 +96,7 @@ async def test_get_group(aresponses: ResponsesMockServer) -> None:
 
 
 @pytest.mark.asyncio
-async def test_delete_group(aresponses: ResponsesMockServer) -> None:
+async def test_delete_group(aresponses: MockServer) -> None:
     """Test the DELETE /groups/:group_id endpoint (204, no body).
 
     Args:
@@ -113,13 +111,15 @@ async def test_delete_group(aresponses: ResponsesMockServer) -> None:
 
     async with aiohttp.ClientSession() as session:
         api = API(TEST_API_KEY, session=session)
-        assert await api.groups.async_delete_group(1234) is None
+        # Widened to object, so the runtime return value is still asserted.
+        delete: Callable[[int], Awaitable[object]] = api.groups.async_delete_group
+        assert await delete(1234) is None
 
     aresponses.assert_plan_strictly_followed()
 
 
 @pytest.mark.asyncio
-async def test_create_member(aresponses: ResponsesMockServer) -> None:
+async def test_create_member(aresponses: MockServer) -> None:
     """Test the POST /groups/:group_id/members endpoint.
 
     Args:
@@ -153,7 +153,7 @@ async def test_create_member_requires_identifier() -> None:
 
 
 @pytest.mark.asyncio
-async def test_delete_member(aresponses: ResponsesMockServer) -> None:
+async def test_delete_member(aresponses: MockServer) -> None:
     """Test the DELETE /groups/:group_id/members/:member_id endpoint.
 
     Args:
@@ -168,13 +168,15 @@ async def test_delete_member(aresponses: ResponsesMockServer) -> None:
 
     async with aiohttp.ClientSession() as session:
         api = API(TEST_API_KEY, session=session)
-        assert await api.groups.async_delete_member(1234, 5678) is None
+        # Widened to object, so the runtime return value is still asserted.
+        delete: Callable[[int, int], Awaitable[object]] = api.groups.async_delete_member
+        assert await delete(1234, 5678) is None
 
     aresponses.assert_plan_strictly_followed()
 
 
 @pytest.mark.asyncio
-async def test_get_members(aresponses: ResponsesMockServer) -> None:
+async def test_get_members(aresponses: MockServer) -> None:
     """Test the GET /groups/:group_id/members endpoint.
 
     Args:
@@ -212,7 +214,7 @@ async def test_get_members(aresponses: ResponsesMockServer) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_member(aresponses: ResponsesMockServer) -> None:
+async def test_get_member(aresponses: MockServer) -> None:
     """Test the GET /groups/:group_id/members/:member_id endpoint.
 
     Args:
@@ -237,7 +239,7 @@ async def test_get_member(aresponses: ResponsesMockServer) -> None:
 
 
 @pytest.mark.asyncio
-async def test_get_member_history_csv(aresponses: ResponsesMockServer) -> None:
+async def test_get_member_history_csv(aresponses: MockServer) -> None:
     """Test the GET /groups/:group_id/members/:member_id/history/csv endpoint.
 
     Args:
