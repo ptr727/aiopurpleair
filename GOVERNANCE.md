@@ -335,4 +335,4 @@ Every repo's GitHub repository details (the About panel) follow a fixed conventi
 - [`scripts/`](./scripts/): this repo's own tooling, currently [`generate_openapi.py`](./scripts/generate_openapi.py), which reconstructs that spec. Distinct from the hub's `scripts/`, which is hub-hosted and reached rather than carried, per "Hub-Hosted Tooling".
 - [`.github/workflows/`](./.github/workflows/): the PR gate, the merge bot, and the PyPI publisher. [`WORKFLOW.md`](./WORKFLOW.md) is the contract they implement.
 
-After editing a doc, run the linters (see "Running the Linters Locally (Known-Working Invocations)", a hub-only section read in a hub checkout rather than carried into every fleet repo) before commit. The Comments, Character Set, and Line Endings rules above are the frequent regressions, so hold them exactly.
+After editing a doc, run the linters before commit. See "Running the Linters Locally (Known-Working Invocations)", a hub-only section read in a hub checkout rather than carried into every fleet repo. The Comments, Character Set, and Line Endings rules above are the frequent regressions, so hold them exactly.
