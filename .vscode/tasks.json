@@ -157,11 +157,7 @@
         // Lint group, run on demand.
         // The EditorConfig, Workflows, Markdown, and Spelling tasks go through the hub's scripts/docker_lint.py, fetched by hub_fetch_run.py.
         // Each container therefore sees a read-only snapshot of the tracked and unignored files, with no network.
-        // It mirrors the CI lint gate.
         // Broad live spell-checking is the cspell extension's job.
-        // Pre-commit already runs the prose gate diff-scoped and the EOL gate over the whole tree.
-        // Lint: Prose below adds the prose gate in whole-repo mode, and Lint: EOL runs the hook's own EOL check on demand.
-        // Every Lint task is language-agnostic, the same check as in the .NET snippet's Lint group.
         {
             "label": "Lint: EditorConfig",
             "type": "process",

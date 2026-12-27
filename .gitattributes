@@ -3,9 +3,6 @@
 # `text=auto` byte-preserves only files Git's heuristic detects as binary.
 # A text-shaped file whose bytes have to be kept needs its own `-text` or `binary` pin.
 # Mirrors `.editorconfig`, which governs what the editor writes where this governs what git stores.
-# git config --global core.autocrlf false
-# git add --renormalize .
-# git ls-files --eol
 * text=auto eol=lf
 
 # Windows command scripts require CRLF.
