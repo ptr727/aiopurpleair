@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from aiohttp import ClientResponse
-from aiohttp.client_exceptions import ClientError
+from aiohttp.client_exceptions import ClientError, ClientResponseError
 
 
 class PurpleAirError(Exception):
@@ -283,6 +283,25 @@ ERROR_CODE_MAP = {
 }
 
 
+def strip_query[ErrorT: Exception](err: ErrorT) -> ErrorT:
+    """Drop the URL query from what an aiohttp response error prints.
+
+    The query can carry a sensor's Read Key, and the error reaches the caller's
+    log through its own message and through a chained traceback.
+
+    Args:
+        err: The exception aiohttp raised.
+
+    Returns:
+        The same exception.
+    """
+    if isinstance(err, ClientResponseError):
+        info = err.request_info
+        err.request_info = info._replace(url=info.url.with_query(None), real_url=info.real_url.with_query(None))
+        err.args = (err.request_info, err.history)
+    return err
+
+
 def raise_error(resp: ClientResponse, payload: dict[str, Any], raising_err: ClientError | None) -> None:
     """Raise the appropriate error based on the response data.
 
@@ -295,13 +314,17 @@ def raise_error(resp: ClientResponse, payload: dict[str, Any], raising_err: Clie
         exc: Raised upon an HTTP error.
         RequestError: Raised when an HTTP error has no PurpleAir error payload.
     """
+    url = str(resp.url).partition("?")[0]
+    if raising_err is not None:
+        strip_query(raising_err)
+
     if (error_code := payload.get("error")) is None:
         if raising_err is None:
             return
-        raise RequestError(f"HTTP error querying {resp.url}: {raising_err}") from raising_err
+        raise RequestError(f"HTTP error querying {url}: {raising_err}") from raising_err
 
     exc_cls = ERROR_CODE_MAP.get(error_code, RequestError)
-    err_msg = f"Error while querying {resp.url}: {payload['description']}"
+    err_msg = f"Error while querying {url}: {payload['description']}"
     if raising_err is None:
         raise exc_cls(err_msg)
     raise exc_cls(err_msg) from raising_err

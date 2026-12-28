@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import traceback
 from datetime import UTC, datetime
 from typing import Any
 from unittest.mock import MagicMock
@@ -10,6 +11,8 @@ from unittest.mock import MagicMock
 import aiohttp
 import aiohttp.web_response
 import pytest
+from multidict import CIMultiDict, CIMultiDictProxy
+from yarl import URL
 
 from aiopurpleair import API
 from aiopurpleair.errors import (
@@ -286,6 +289,84 @@ def test_raise_error_surfaces_http_error_without_payload() -> None:
     assert captured.value.__cause__ is cause
 
     raise_error(resp, {"unexpected": "shape"}, None)
+
+
+TEST_READ_KEY = "EXAMPLEREADKEY"
+
+
+def printed(err: BaseException) -> str:
+    """Return everything a log can hold about an exception, its chained causes included."""
+    return "".join(traceback.format_exception(err)) + repr(err) + repr(err.__cause__)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("status", "body", "expected"),
+    [
+        (429, {"error": "RateLimitExceededError", "description": "slow down"}, "slow down"),
+        (500, {}, "Internal Server Error"),
+    ],
+)
+async def test_http_error_omits_read_key(
+    aresponses: MockServer, status: int, body: dict[str, Any], expected: str
+) -> None:
+    """An HTTP error names the endpoint and never the query, which can hold a Read Key.
+
+    Args:
+        aresponses: An aresponses server.
+        status: The HTTP status the server answers with.
+        body: The JSON body the server answers with.
+        expected: Text the message still carries.
+    """
+    aresponses.add(
+        "api.purpleair.com",
+        "/v1/sensors",
+        "get",
+        response=aiohttp.web_response.json_response(body, status=status),
+    )
+
+    async with aiohttp.ClientSession() as session:
+        api = API(TEST_API_KEY, session=session)
+        with pytest.raises(RequestError) as captured:
+            await api.sensors.async_get_sensors(["name"], read_keys=[TEST_READ_KEY])
+
+    assert "https://api.purpleair.com/v1/sensors" in str(captured.value)
+    assert expected in str(captured.value)
+    assert TEST_READ_KEY not in printed(captured.value)
+
+
+@pytest.mark.asyncio
+async def test_failed_exchange_omits_read_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An aiohttp response error raised before a response exists drops the query too.
+
+    Args:
+        monkeypatch: The pytest monkeypatch fixture.
+    """
+    url = URL("https://api.purpleair.com/v1/sensors").with_query(read_keys=TEST_READ_KEY)
+    info = aiohttp.RequestInfo(url, "GET", CIMultiDictProxy(CIMultiDict[str]()), url)
+
+    def boom(*_args: object, **_kwargs: object) -> object:
+        raise aiohttp.ClientResponseError(info, (), status=400, message="Bad status line")
+
+    monkeypatch.setattr(aiohttp.ClientSession, "request", boom)
+
+    api = API(TEST_API_KEY)
+    with pytest.raises(RequestError) as captured:
+        await api.sensors.async_get_sensors(["name"], read_keys=[TEST_READ_KEY])
+
+    assert "Bad status line" in str(captured.value)
+    assert TEST_READ_KEY not in printed(captured.value)
+
+
+@pytest.mark.asyncio
+async def test_invalid_request_omits_read_key() -> None:
+    """A rejected parameter set is described without its values."""
+    api = API(TEST_API_KEY)
+    with pytest.raises(InvalidRequestError) as captured:
+        await api.sensors.async_get_sensors(["name"], nw_latitude=1.0, read_keys=["K"])
+
+    assert "bounding box" in str(captured.value)
+    assert "input_value" not in printed(captured.value)
 
 
 @pytest.mark.asyncio

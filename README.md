@@ -283,6 +283,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+Error messages name the endpoint and leave out the request's query, since that can hold a sensor's Read Key.
+
 All error codes and semantics are verified against the official [PurpleAir API documentation][purpleair-api-link].
 
 ### Connection Pooling
