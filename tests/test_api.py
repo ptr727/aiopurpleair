@@ -12,6 +12,7 @@ import aiohttp
 import aiohttp.web_response
 import pytest
 from multidict import CIMultiDict, CIMultiDictProxy
+from pydantic import ValidationError
 from yarl import URL
 
 from aiopurpleair import API
@@ -50,7 +51,10 @@ from aiopurpleair.errors import (
     UnsupportedRequestMethodError,
     raise_error,
 )
+from aiopurpleair.helpers.model import PurpleAirBaseModel
+from aiopurpleair.models.groups import CreateMemberRequest
 from aiopurpleair.models.keys import ApiKeyType, GetKeysResponse
+from aiopurpleair.models.sensors import GetSensorHistoryRequest, GetSensorRequest, GetSensorsRequest
 from tests.common import TEST_API_KEY, MockServer, load_fixture
 
 
@@ -261,7 +265,8 @@ def test_raise_error_isolates_cause_per_instance() -> None:
 
     with pytest.raises(InvalidDataReadKeyError) as first:
         raise_error(resp, payload, first_cause)
-    assert first.value.__cause__ is first_cause
+    chained = first.value.__cause__
+    assert str(chained) == "ClientError: network blip"
 
     with pytest.raises(InvalidDataReadKeyError) as second:
         try:
@@ -271,7 +276,7 @@ def test_raise_error_isolates_cause_per_instance() -> None:
     assert second.value.__cause__ is None
     assert second.value.__suppress_context__ is False
     assert isinstance(second.value.__context__, RuntimeError)
-    assert first.value.__cause__ is first_cause
+    assert first.value.__cause__ is chained
 
 
 def test_raise_error_surfaces_http_error_without_payload() -> None:
@@ -286,7 +291,8 @@ def test_raise_error_surfaces_http_error_without_payload() -> None:
 
     with pytest.raises(RequestError) as captured:
         raise_error(resp, {"unexpected": "shape"}, cause)
-    assert captured.value.__cause__ is cause
+    assert isinstance(captured.value.__cause__, aiohttp.ClientError)
+    assert "502 Bad Gateway" in str(captured.value)
 
     raise_error(resp, {"unexpected": "shape"}, None)
 
@@ -307,10 +313,8 @@ def printed(err: BaseException) -> str:
         (500, {}, "Internal Server Error"),
     ],
 )
-async def test_http_error_omits_read_key(
-    aresponses: MockServer, status: int, body: dict[str, Any], expected: str
-) -> None:
-    """An HTTP error names the endpoint and never the query, which can hold a Read Key.
+async def test_http_error_omits_keys(aresponses: MockServer, status: int, body: dict[str, Any], expected: str) -> None:
+    """An HTTP error names the endpoint and holds neither the query nor the request headers.
 
     Args:
         aresponses: An aresponses server.
@@ -332,21 +336,39 @@ async def test_http_error_omits_read_key(
 
     assert "https://api.purpleair.com/v1/sensors" in str(captured.value)
     assert expected in str(captured.value)
+    assert isinstance(captured.value.__cause__, aiohttp.ClientError)
     assert TEST_READ_KEY not in printed(captured.value)
+    assert TEST_API_KEY not in printed(captured.value)
+
+
+REQUEST_URL = URL("https://api.purpleair.com/v1/sensors").with_query(read_keys=TEST_READ_KEY)
+REQUEST_INFO = aiohttp.RequestInfo(
+    REQUEST_URL, "GET", CIMultiDictProxy(CIMultiDict({"X-API-Key": TEST_API_KEY})), REQUEST_URL
+)
 
 
 @pytest.mark.asyncio
-async def test_failed_exchange_omits_read_key(monkeypatch: pytest.MonkeyPatch) -> None:
-    """An aiohttp response error raised before a response exists drops the query too.
+@pytest.mark.parametrize(
+    ("error", "cause_type"),
+    [
+        (aiohttp.ClientResponseError(REQUEST_INFO, (), status=400, message="Bad status line"), aiohttp.ClientError),
+        (aiohttp.InvalidUrlRedirectClientError(REQUEST_URL), aiohttp.ClientError),
+        (aiohttp.ConnectionTimeoutError(f"Connection timeout to host {REQUEST_URL}"), TimeoutError),
+    ],
+)
+async def test_transport_error_omits_keys(
+    monkeypatch: pytest.MonkeyPatch, error: Exception, cause_type: type[Exception]
+) -> None:
+    """A transport error is named and chained by kind, without its request details.
 
     Args:
         monkeypatch: The pytest monkeypatch fixture.
+        error: The exception aiohttp raises.
+        cause_type: The type a caller can test the chained cause for.
     """
-    url = URL("https://api.purpleair.com/v1/sensors").with_query(read_keys=TEST_READ_KEY)
-    info = aiohttp.RequestInfo(url, "GET", CIMultiDictProxy(CIMultiDict[str]()), url)
 
     def boom(*_args: object, **_kwargs: object) -> object:
-        raise aiohttp.ClientResponseError(info, (), status=400, message="Bad status line")
+        raise error
 
     monkeypatch.setattr(aiohttp.ClientSession, "request", boom)
 
@@ -354,19 +376,27 @@ async def test_failed_exchange_omits_read_key(monkeypatch: pytest.MonkeyPatch) -
     with pytest.raises(RequestError) as captured:
         await api.sensors.async_get_sensors(["name"], read_keys=[TEST_READ_KEY])
 
-    assert "Bad status line" in str(captured.value)
+    assert type(error).__name__ in str(captured.value)
+    assert isinstance(captured.value.__cause__, cause_type)
     assert TEST_READ_KEY not in printed(captured.value)
+    assert TEST_API_KEY not in printed(captured.value)
 
 
-@pytest.mark.asyncio
-async def test_invalid_request_omits_read_key() -> None:
-    """A rejected parameter set is described without its values."""
-    api = API(TEST_API_KEY)
-    with pytest.raises(InvalidRequestError) as captured:
-        await api.sensors.async_get_sensors(["name"], nw_latitude=1.0, read_keys=["K"])
+@pytest.mark.parametrize(
+    "request_model",
+    [CreateMemberRequest, GetSensorHistoryRequest, GetSensorRequest, GetSensorsRequest],
+)
+def test_rejected_request_omits_values(request_model: type[PurpleAirBaseModel]) -> None:
+    """A rejected parameter set is described without the values it held.
 
-    assert "bounding box" in str(captured.value)
-    assert "input_value" not in printed(captured.value)
+    Args:
+        request_model: A request model that takes a Read Key or an owner's email address.
+    """
+    params = {"fields": ["name"], "nwlat": 1.0, "read_key": [TEST_READ_KEY], "owner_email": "a@example.com"}
+    with pytest.raises(ValidationError) as captured:
+        request_model.model_validate(params)
+
+    assert "input_value" not in str(captured.value)
 
 
 @pytest.mark.asyncio

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from aiohttp import ClientResponse
-from aiohttp.client_exceptions import ClientError, ClientResponseError
+from aiohttp.client_exceptions import ClientError
 
 
 class PurpleAirError(Exception):
@@ -283,23 +284,21 @@ ERROR_CODE_MAP = {
 }
 
 
-def strip_query[ErrorT: Exception](err: ErrorT) -> ErrorT:
-    """Drop the URL query from what an aiohttp response error prints.
+def safe_cause(err: Exception) -> ClientError | TimeoutError:
+    """Build a stand-in for a transport error that holds no request details.
 
-    The query can carry a sensor's Read Key, and the error reaches the caller's
-    log through its own message and through a chained traceback.
+    An aiohttp error can print the request URL, whose query can hold a sensor's
+    Read Key. It can also keep the request headers, which hold the API key. Both
+    reach a caller's log when the error is quoted or chained.
 
     Args:
         err: The exception aiohttp raised.
 
     Returns:
-        The same exception.
+        A new exception that names the original's type and text without a URL query.
     """
-    if isinstance(err, ClientResponseError):
-        info = err.request_info
-        err.request_info = info._replace(url=info.url.with_query(None), real_url=info.real_url.with_query(None))
-        err.args = (err.request_info, err.history)
-    return err
+    text = f"{type(err).__name__}: {re.sub(r'[?][^ ]*', '', str(err))}"
+    return TimeoutError(text) if isinstance(err, TimeoutError) else ClientError(text)
 
 
 def raise_error(resp: ClientResponse, payload: dict[str, Any], raising_err: ClientError | None) -> None:
@@ -315,16 +314,15 @@ def raise_error(resp: ClientResponse, payload: dict[str, Any], raising_err: Clie
         RequestError: Raised when an HTTP error has no PurpleAir error payload.
     """
     url = str(resp.url).partition("?")[0]
-    if raising_err is not None:
-        strip_query(raising_err)
+    cause = None if raising_err is None else safe_cause(raising_err)
 
     if (error_code := payload.get("error")) is None:
-        if raising_err is None:
+        if cause is None:
             return
-        raise RequestError(f"HTTP error querying {url}: {raising_err}") from raising_err
+        raise RequestError(f"HTTP error querying {url}: {cause}") from cause
 
     exc_cls = ERROR_CODE_MAP.get(error_code, RequestError)
     err_msg = f"Error while querying {url}: {payload['description']}"
-    if raising_err is None:
+    if cause is None:
         raise exc_cls(err_msg)
-    raise exc_cls(err_msg) from raising_err
+    raise exc_cls(err_msg) from cause

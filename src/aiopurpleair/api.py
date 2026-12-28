@@ -14,7 +14,7 @@ from aiopurpleair.endpoints.groups import GroupsEndpoints
 from aiopurpleair.endpoints.keys import KeysEndpoints
 from aiopurpleair.endpoints.organizations import OrganizationsEndpoints
 from aiopurpleair.endpoints.sensors import SensorsEndpoints
-from aiopurpleair.errors import RequestError, raise_error, strip_query
+from aiopurpleair.errors import RequestError, raise_error, safe_cause
 from aiopurpleair.helpers.model import PurpleAirBaseModelT
 
 API_URL_BASE = "https://api.purpleair.com/v1"
@@ -114,7 +114,8 @@ class API:
             # A transport-level failure (DNS, connect, timeout, reset) that never
             # produced a PurpleAir error payload - surface it as a RequestError so
             # callers only ever see this package's exceptions.
-            raise RequestError(f"HTTP error requesting {endpoint}: {strip_query(err)}") from err
+            cause = safe_cause(err)
+            raise RequestError(f"HTTP error requesting {endpoint}: {cause}") from cause
         finally:
             if not use_running_session:
                 await session.close()
