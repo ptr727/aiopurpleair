@@ -374,12 +374,51 @@ async def test_transport_error_omits_keys(
 
     api = API(TEST_API_KEY)
     with pytest.raises(RequestError) as captured:
-        await api.sensors.async_get_sensors(["name"], read_keys=[TEST_READ_KEY])
+        await api.async_request("get", f"/sensors/1?read_key={TEST_READ_KEY}", GetKeysResponse)
 
     assert type(error).__name__ in str(captured.value)
     assert isinstance(captured.value.__cause__, cause_type)
+    assert captured.value.__context__ is None
     assert TEST_READ_KEY not in printed(captured.value)
     assert TEST_API_KEY not in printed(captured.value)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("body", ["not json", "{}"])
+async def test_endpoint_query_omitted(aresponses: MockServer, caplog: pytest.LogCaptureFixture, body: str) -> None:
+    """A query the caller put in the endpoint stays out of the message and the log.
+
+    Args:
+        aresponses: An aresponses server.
+        caplog: The pytest log capture fixture.
+        body: The unusable body the server answers with.
+    """
+    aresponses.add("api.purpleair.com", "/v1/sensors/1", "get", response=aiohttp.web_response.Response(text=body))
+
+    caplog.set_level("DEBUG")
+    async with aiohttp.ClientSession() as session:
+        api = API(TEST_API_KEY, session=session)
+        with pytest.raises(RequestError) as captured:
+            await api.async_request("get", f"/sensors/1?read_key={TEST_READ_KEY}", GetKeysResponse)
+
+    assert "/sensors/1" in str(captured.value)
+    assert TEST_READ_KEY not in printed(captured.value)
+    assert not [
+        record for record in caplog.records if TEST_READ_KEY in record.getMessage() and "purpleair" in record.name
+    ]
+
+
+@pytest.mark.asyncio
+async def test_rejected_request_keeps_no_input() -> None:
+    """A rejected parameter set leaves its values out of the exception and everything linked to it."""
+    api = API(TEST_API_KEY)
+    with pytest.raises(InvalidRequestError) as captured:
+        await api.sensors.async_get_sensors(["name"], nw_latitude=1.0, read_keys=[TEST_READ_KEY])
+
+    assert "bounding box" in str(captured.value)
+    assert all(isinstance(arg, str) for arg in captured.value.args)
+    assert captured.value.__cause__ is None
+    assert captured.value.__context__ is None
 
 
 @pytest.mark.parametrize(
