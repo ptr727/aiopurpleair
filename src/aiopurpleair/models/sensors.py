@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from aiopurpleair.const import SENSOR_FIELDS, ChannelFlag, ChannelState, LocationType
 from aiopurpleair.helpers.model import PurpleAirBaseModel
@@ -227,6 +227,8 @@ class SensorModel(PurpleAirBaseModel):
 class GetSensorRequest(PurpleAirBaseModel):
     """Define a request to GET /v1/sensors/:sensor_index."""
 
+    model_config = ConfigDict(hide_input_in_errors=True)
+
     fields: str | None = None
     read_key: str | None = None
 
@@ -248,6 +250,8 @@ class GetSensorResponse(PurpleAirBaseModel):
 
 class GetSensorHistoryRequest(PurpleAirBaseModel):
     """Define a request to GET /v1/sensors/:sensor_index/history[/csv]."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
 
     fields: str
 
@@ -309,6 +313,8 @@ class GetSensorHistoryResponse(PurpleAirBaseModel):
 
 class GetSensorsRequest(PurpleAirBaseModel):
     """Define a request to GET /v1/sensors."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
 
     fields: str
 

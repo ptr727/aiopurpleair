@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from aiopurpleair.const import SENSOR_FIELDS, LocationType
 from aiopurpleair.helpers.model import PurpleAirBaseModel
@@ -87,6 +87,8 @@ class CreateGroupResponse(PurpleAirBaseModel):
 
 class CreateMemberRequest(PurpleAirBaseModel):
     """Define a request to POST /v1/groups/:group_id/members."""
+
+    model_config = ConfigDict(hide_input_in_errors=True)
 
     sensor_index: int | None = None
     sensor_id: str | None = None

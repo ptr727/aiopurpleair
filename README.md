@@ -283,6 +283,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+The library keeps the API key and a sensor's Read Key out of its exception messages and tracebacks.
+
 All error codes and semantics are verified against the official [PurpleAir API documentation][purpleair-api-link].
 
 ### Connection Pooling
