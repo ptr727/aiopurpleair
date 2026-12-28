@@ -81,4 +81,5 @@ class APIEndpointsBase:  # pylint: disable=too-few-public-methods
                 }
             )
         except ValidationError as err:
-            raise InvalidRequestError(err) from err
+            message = str(err)
+        raise InvalidRequestError(message)

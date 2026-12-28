@@ -14,7 +14,7 @@ from aiopurpleair.endpoints.groups import GroupsEndpoints
 from aiopurpleair.endpoints.keys import KeysEndpoints
 from aiopurpleair.endpoints.organizations import OrganizationsEndpoints
 from aiopurpleair.endpoints.sensors import SensorsEndpoints
-from aiopurpleair.errors import RequestError, raise_error
+from aiopurpleair.errors import RequestError, raise_error, safe_cause
 from aiopurpleair.helpers.model import PurpleAirBaseModelT
 
 API_URL_BASE = "https://api.purpleair.com/v1"
@@ -87,6 +87,8 @@ class API:
             session = ClientSession(timeout=ClientTimeout(total=DEFAULT_TIMEOUT))
             use_running_session = False
 
+        text = ""
+        failure: ClientError | TimeoutError | None = None
         try:
             async with session.request(method, url, **kwargs) as resp:
                 text = await resp.text()
@@ -114,11 +116,13 @@ class API:
             # A transport-level failure (DNS, connect, timeout, reset) that never
             # produced a PurpleAir error payload - surface it as a RequestError so
             # callers only ever see this package's exceptions.
-            raise RequestError(f"HTTP error requesting {endpoint}: {err}") from err
+            failure = safe_cause(err)
         finally:
             if not use_running_session:
                 await session.close()
 
+        if failure is not None:
+            raise RequestError(f"HTTP error requesting {endpoint.partition('?')[0]}: {failure}") from failure
         return text
 
     async def async_request(
@@ -143,18 +147,19 @@ class API:
             RequestError: Raised when response data can't be validated.
         """
         text = await self._async_send(method, endpoint, **kwargs)
+        path = endpoint.partition("?")[0]
 
         try:
             data: Any = json.loads(text)
         except json.JSONDecodeError as err:
-            raise RequestError(f"Non-JSON response from {endpoint}: {err}") from err
+            raise RequestError(f"Non-JSON response from {path}: {err}") from err
 
-        LOGGER.debug("Data received for %s: %s", endpoint, data)
+        LOGGER.debug("Data received for %s: %s", path, data)
 
         try:
             return response_model.model_validate(data)
         except ValidationError as err:
-            raise RequestError(f"Error while parsing response from {endpoint}: {err}") from err
+            raise RequestError(f"Error while parsing response from {path}: {err}") from err
 
     async def async_request_text(
         self,
