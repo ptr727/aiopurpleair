@@ -209,6 +209,8 @@ tests/
 
 ### Code Style
 
+The general rules are in the `python-codestyle` Skill's [code style reference][python-code-style]. It covers formatting and linting, comments, docstrings, type hints, naming, imports, and patterns to avoid. The subsections below hold this repository's own settings and additions.
+
 #### Formatting and Linting
 
 - **`ruff format` is authoritative.** Don't argue with the formatter; if it reformats your code, that's the final form. Configure formatter behavior in `pyproject.toml` `[tool.ruff.format]`, not via inline `# fmt:` directives. `docstring-code-format` is on, so code blocks inside docstrings are formatted too.
@@ -218,14 +220,11 @@ tests/
 #### Comments
 
 - **Inline `#` comments**: keep tight and local. One line is preferred, but multi-line is fine when you need to document a non-obvious implementation constraint, a local trade-off, or coupling that future edits could easily break. Keep that rationale next to the affected block. See the tz-aware comment in [`src/aiopurpleair/helpers/validator/__init__.py`](src/aiopurpleair/helpers/validator/__init__.py) for the shape - it explains *why* the validator returns a tz-aware datetime (a downstream consumer requires it), not *what* the line does.
-- **Don't explain *what* the code does** - well-named identifiers handle that. Don't reference the current task ("added for X", "used by Y"); that belongs in the PR description.
 
 #### Docstrings
 
 - Follow [PEP 257][pep257]. Focus docstrings primarily on the **behavior contract** (what callers and tests can rely on), public semantics, and edge-case expectations. Implementation-local rationale belongs in inline `#` comments, not docstrings.
-- A short one-liner is fine for trivial functions and tests with self-documenting names.
 - For non-trivial behavior - contracts a test pins, edge cases callers must know about, load-bearing design trade-offs - write a one-line summary, blank line, then a details paragraph. Use the `Args:` / `Returns:` / `Raises:` sections already established across the codebase (see [`src/aiopurpleair/errors.py`](src/aiopurpleair/errors.py)'s `raise_error`).
-- Design notes belong **in the code** (docstrings or inline comments). They do NOT belong in [`HISTORY.md`](./HISTORY.md) - that file is end-user release notes, not a design log.
 
 #### Type Hints
 
@@ -235,7 +234,7 @@ tests/
 
 #### Naming
 
-- `snake_case` for functions, methods, variables, modules, package directories.
+- `snake_case` for functions, methods, variables, modules, package directories. A module's file name follows [Script and Utility File Names](#script-and-utility-file-names).
 - `PascalCase` for classes, type aliases, type vars, enum members. Exception subclasses end in `Error` (`PaymentRequiredError`, `InvalidDataReadKeyError`).
 - `UPPER_SNAKE_CASE` for module-level constants (`ERROR_CODE_MAP`, `EPOCHORDINAL`).
 - Single leading underscore for module-private (`_version.py`); double leading underscore for name-mangled (rare - usually means rethink the design).
@@ -243,11 +242,9 @@ tests/
 #### Imports
 
 - **Let ruff sort imports.** The `I` rule family (isort-equivalent) is enabled; don't hand-sort. Standard library first, then third-party, then first-party (`aiopurpleair`).
-- Avoid wildcard imports (`from x import *`) outside `__init__.py` re-exports.
 
 #### Patterns to Avoid
 
-- **Don't add backward-compat shims, `# removed` markers, or rename-to-`_` for unused vars** - just delete. Git history is the audit trail.
 - **Don't add error handling for impossible cases.** Trust internal code; only validate at boundaries - here, the boundary is the parsed API response, mapped through `ERROR_CODE_MAP` in `errors.py` and validated by the pydantic models.
 - **Don't use exceptions for expected control flow.** The `PurpleAirError` hierarchy is for the API's documented failure conditions, not for branching on normal responses.
 - **Don't suppress errors silently** (`except Exception: pass`). Handle the specific exception and document why it's safe, or let it propagate.
@@ -278,11 +275,10 @@ The package version lives nowhere in the committed tree as a real number: `src/a
 
 ### Linter Cleanliness
 
-Before pushing or opening a PR:
+The general checks before a push or a pull request are in the `python-codestyle` Skill, under "Linter cleanliness". This repository adds the following:
 
 - VS Code's **Problems** pane should be quiet for the files you touched. The relevant linters are ruff, mypy, and pyright. Their extensions are `charliermarsh.ruff`, `ms-python.mypy-type-checker`, and the Pylance that `ms-python.python` bundles.
 - CI runs the same verify set through the hub's validate task rather than as local steps. The invocations differ from the local ones while the coverage matches. `ruff check` and `ruff format --check` run in its `lint` job, `mypy` runs there bare, targeted by `files = ["src", "tests", "scripts"]` in `pyproject.toml`. `pytest` runs in its `unit-test` job. `pyright` runs in this repository's own `.github/actions/validate` hook, because the `lint` job takes `mypy` or `pyright` and never both. It remains the authoritative gate.
-- Markdown in this directory follows the repo-wide [Markdown and Spelling](#markdown-and-spelling) rules.
 
 ## Shell
 
@@ -314,6 +310,7 @@ The check is clean when `Invoke-ScriptAnalyzer -Path ([WildcardPattern]::Escape(
 
 [governance]: ./GOVERNANCE.md
 [governance-verification-discipline]: ./GOVERNANCE.md#verification-discipline
+[python-code-style]: ./.github/skills/python-codestyle/references/code-style.md
 [root]: ./.editorconfig
 
 <!-- External -->

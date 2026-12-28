@@ -155,7 +155,7 @@
             }
         },
         // Lint group, run on demand.
-        // The EditorConfig, Workflows, Markdown, and Spelling tasks go through the hub's scripts/docker_lint.py, fetched by hub_fetch_run.py.
+        // Every Lint task but Prose and EOL goes through the hub's scripts/docker_lint.py, fetched by hub_fetch_run.py.
         // Each container therefore sees a read-only snapshot of the tracked and unignored files, with no network.
         // Broad live spell-checking is the cspell extension's job.
         {
