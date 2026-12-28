@@ -332,9 +332,8 @@ The generator takes the API version from the docs' changelog (the apiDoc build-m
 
 ## Questions or Issues
 
-- **General questions**:
-  - Use the [Issues][issues-link] tracker for general questions.
 - **Bug reports**:
+  - This repository takes bug reports only. See [`CONTRIBUTING.md`][contributing] for what a report needs.
   - Check the existing [Issues][issues-link] tracker for known problems.
   - If the issue is unique and a bug, file it in [Issues][issues-link], and include all pertinent steps to reproduce the issue.
 
@@ -342,7 +341,7 @@ The generator takes the API version from the docs' changelog (the apiDoc build-m
 
 - **Branching workflow**:
   - Feature branch -> `develop` via **squash merge**; `develop` -> `main` via **merge commit**. Both methods are pinned in the branch rulesets.
-  - CI runs on every pull request. A fork pull request runs the base-repo check and can satisfy it. Only a collaborator or one of the fleet's own bots opens a pull request, so anyone else files an [issue][issues-link].
+  - CI runs on every pull request. A fork pull request runs the base-repo check and can satisfy it. Only a collaborator or one of the fleet's own bots opens a pull request, per [`CONTRIBUTING.md`][contributing].
   - Dependabot targets `main` and `develop` in parallel and auto-merges once the required check passes.
   - See [`WORKFLOW.md`](WORKFLOW.md) for the CI/CD contract and [`OPERATIONS.md`](OPERATIONS.md) for the release runbooks.
 - **Code style**:
@@ -422,6 +421,7 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 
 <!-- Repo -->
 
+[contributing]: ./CONTRIBUTING.md
 [license]: ./LICENSE
 
 <!-- External -->
