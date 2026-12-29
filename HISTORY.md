@@ -4,6 +4,11 @@ Async Python client library for the PurpleAir air-quality sensor API.
 
 ## Release History
 
+- **Version 2.0**:
+  - ⚠️ **Import package renamed** from `aiopurpleair` to `ptr727_aiopurpleair`. Update every `import aiopurpleair` and `from aiopurpleair import ...`. The PyPI name stays `ptr727-aiopurpleair`, and the API is otherwise unchanged.
+  - ⚠️ **Logger renamed** to `ptr727_aiopurpleair`, following the package name.
+  - **Installs beside the original library.** Version 1.0 and the original `aiopurpleair` distribution installed into the same `aiopurpleair` directory, so whichever was installed last overwrote the other.
+  - ⚠️ **Upgrading from 1.0 where the original `aiopurpleair` is also installed** removes the files the two shared, so the original no longer imports. Reinstall the original with `pip install --force-reinstall aiopurpleair` after the upgrade.
 - **Version 1.0**:
   - **Initial release** of the independent, standalone library published as `ptr727-aiopurpleair`, a maintained continuation (no fork lineage) of the work from the abandoned upstream PR [bachya/aiopurpleair#719][bachya-pr-link]. Requires Python 3.13 or newer; tested on 3.13 and 3.14.
   - **New endpoints** beyond the canonical library's keys and sensors, covering all 11 documented API paths:
@@ -15,7 +20,7 @@ Async Python client library for the PurpleAir air-quality sensor API.
     - Subclasses are grouped under `RequestError` / `InvalidApiKeyError` / `InvalidRequestError` so callers can catch broadly or narrowly; an unrecognized code still raises `RequestError`.
   - **Reconstructed OpenAPI spec** - PurpleAir ships no machine-readable schema, so the repo regenerates one from the upstream apiDoc data with [`scripts/generate_openapi.py`](scripts/generate_openapi.py) and validates endpoint, field, and error-code coverage against it, and opt-in against the live API.
   - **Typed, timezone-aware models** - typed Pydantic response models (with a `py.typed` marker); timestamps parse to explicit-UTC `datetime` objects rather than naive ones.
-  - **Modern packaging** - built with hatchling and managed with uv on a src-layout; automated NBGV versioning (no manual tags), OIDC Trusted-Publishing to PyPI, a 100% coverage gate, and syrupy snapshot tests. The import package stays `aiopurpleair`.
+  - **Modern packaging** - built with hatchling and managed with uv on a src-layout. Versioning is automated with NBGV (no manual tags), and PyPI releases use OIDC Trusted-Publishing. Tests hold a 100% coverage gate and use syrupy snapshots. The import package was `aiopurpleair` until version 2.0.
   - ⚠️ The API-key check moved from the top-level `api.async_check_api_key()` to the grouped `api.keys.async_check_api_key()`, for consistency with `api.sensors` / `api.organizations` / `api.groups`. Update callers to the new path.
 
 [bachya-pr-link]: https://github.com/bachya/aiopurpleair/pull/719

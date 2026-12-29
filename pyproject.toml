@@ -57,10 +57,10 @@ dev = [
 ]
 
 [tool.hatch.version]
-path = "src/aiopurpleair/_version.py"
+path = "src/ptr727_aiopurpleair/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/aiopurpleair"]
+packages = ["src/ptr727_aiopurpleair"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "README.md", "LICENSE", "NOTICE", "pyproject.toml"]
@@ -118,12 +118,12 @@ addopts = [
     "-ra",
     "--strict-markers",
     "--strict-config",
-    "--cov=aiopurpleair",
+    "--cov=ptr727_aiopurpleair",
     "--cov-report=term-missing",
 ]
 
 [tool.coverage.run]
-source = ["aiopurpleair"]
+source = ["ptr727_aiopurpleair"]
 
 [tool.coverage.report]
 exclude_lines = ["raise NotImplementedError", "if TYPE_CHECKING:"]

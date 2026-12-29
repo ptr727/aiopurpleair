@@ -15,8 +15,8 @@ from multidict import CIMultiDict, CIMultiDictProxy
 from pydantic import ValidationError
 from yarl import URL
 
-from aiopurpleair import API
-from aiopurpleair.errors import (
+from ptr727_aiopurpleair import API
+from ptr727_aiopurpleair.errors import (
     ApiDisabledError,
     ApiKeyRestrictedError,
     ApiKeyTypeMismatchError,
@@ -51,10 +51,10 @@ from aiopurpleair.errors import (
     UnsupportedRequestMethodError,
     raise_error,
 )
-from aiopurpleair.helpers.model import PurpleAirBaseModel
-from aiopurpleair.models.groups import CreateMemberRequest, GetMembersResponse
-from aiopurpleair.models.keys import ApiKeyType, GetKeysResponse
-from aiopurpleair.models.sensors import (
+from ptr727_aiopurpleair.helpers.model import PurpleAirBaseModel
+from ptr727_aiopurpleair.models.groups import CreateMemberRequest, GetMembersResponse
+from ptr727_aiopurpleair.models.keys import ApiKeyType, GetKeysResponse
+from ptr727_aiopurpleair.models.sensors import (
     GetSensorHistoryRequest,
     GetSensorHistoryResponse,
     GetSensorRequest,
@@ -196,7 +196,7 @@ async def test_api_error_codes(
     Args:
         aresponses: An aresponses server.
         error_code: The PurpleAir API error-code string.
-        err_type: The aiopurpleair exception subclass that should be raised.
+        err_type: The ptr727_aiopurpleair exception subclass that should be raised.
         base_type: The documented base class that must also catch the subclass.
         status_code: The HTTP status code the API returns for this error.
     """

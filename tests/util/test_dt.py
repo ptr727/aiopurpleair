@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from aiopurpleair.util.dt import utc_to_timestamp
+from ptr727_aiopurpleair.util.dt import utc_to_timestamp
 
 
 def test_utc_to_timestamp() -> None:

@@ -1,6 +1,6 @@
 """Define reusable Pydantic validators for sensors."""
 
-from aiopurpleair.const import SENSOR_FIELDS, ChannelFlag
+from ptr727_aiopurpleair.const import SENSOR_FIELDS, ChannelFlag
 
 
 def validate_channel_flag(value: int) -> ChannelFlag:

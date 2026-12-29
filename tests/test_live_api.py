@@ -20,10 +20,10 @@ from uuid import uuid4
 
 import pytest
 
-from aiopurpleair import API
-from aiopurpleair.const import SENSOR_FIELDS
-from aiopurpleair.errors import ApiDisabledError, GroupNotFoundError, NotFoundError
-from aiopurpleair.models.keys import ApiKeyType
+from ptr727_aiopurpleair import API
+from ptr727_aiopurpleair.const import SENSOR_FIELDS
+from ptr727_aiopurpleair.errors import ApiDisabledError, GroupNotFoundError, NotFoundError
+from ptr727_aiopurpleair.models.keys import ApiKeyType
 from tests.live_env import load_env
 
 _LIVE = os.environ.get("AIOPURPLEAIR_LIVE_TESTS") == "1"

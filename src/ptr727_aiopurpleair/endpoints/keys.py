@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from aiopurpleair.endpoints import APIEndpointsBase
-from aiopurpleair.models.keys import GetKeysResponse
+from ptr727_aiopurpleair.endpoints import APIEndpointsBase
+from ptr727_aiopurpleair.models.keys import GetKeysResponse
 
 
 class KeysEndpoints(APIEndpointsBase):  # pylint: disable=too-few-public-methods

@@ -9,11 +9,11 @@ import aiohttp
 import aiohttp.web_response
 import pytest
 
-from aiopurpleair import API
-from aiopurpleair.const import ChannelFlag, ChannelState, LocationType
-from aiopurpleair.endpoints.sensors import NearbySensorResult
-from aiopurpleair.errors import InvalidRequestError
-from aiopurpleair.models.sensors import SensorModel
+from ptr727_aiopurpleair import API
+from ptr727_aiopurpleair.const import ChannelFlag, ChannelState, LocationType
+from ptr727_aiopurpleair.endpoints.sensors import NearbySensorResult
+from ptr727_aiopurpleair.errors import InvalidRequestError
+from ptr727_aiopurpleair.models.sensors import SensorModel
 from tests.common import TEST_API_KEY, MockServer, load_fixture
 
 

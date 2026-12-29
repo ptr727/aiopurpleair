@@ -5,9 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-from aiopurpleair.const import LocationType
-from aiopurpleair.endpoints import APIEndpointsBase
-from aiopurpleair.models.sensors import (
+from ptr727_aiopurpleair.const import LocationType
+from ptr727_aiopurpleair.endpoints import APIEndpointsBase
+from ptr727_aiopurpleair.models.sensors import (
     GetSensorHistoryRequest,
     GetSensorHistoryResponse,
     GetSensorRequest,
@@ -16,7 +16,7 @@ from aiopurpleair.models.sensors import (
     GetSensorsResponse,
     SensorModel,
 )
-from aiopurpleair.util.geo import GeoLocation
+from ptr727_aiopurpleair.util.geo import GeoLocation
 
 
 @dataclass

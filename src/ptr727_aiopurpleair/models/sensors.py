@@ -8,17 +8,17 @@ from typing import Any, cast
 
 from pydantic import ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
-from aiopurpleair.const import ChannelFlag, ChannelState, LocationType
-from aiopurpleair.helpers.model import PurpleAirBaseModel
-from aiopurpleair.helpers.validator import validate_timestamp
-from aiopurpleair.helpers.validator.sensors import (
+from ptr727_aiopurpleair.const import ChannelFlag, ChannelState, LocationType
+from ptr727_aiopurpleair.helpers.model import PurpleAirBaseModel
+from ptr727_aiopurpleair.helpers.validator import validate_timestamp
+from ptr727_aiopurpleair.helpers.validator.sensors import (
     validate_channel_flag,
     validate_fields,
     validate_fields_request,
     validate_latitude,
     validate_longitude,
 )
-from aiopurpleair.util.dt import utc_to_timestamp
+from ptr727_aiopurpleair.util.dt import utc_to_timestamp
 
 
 class SensorModelStats(PurpleAirBaseModel):
