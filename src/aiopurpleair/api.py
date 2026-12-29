@@ -58,7 +58,8 @@ class API:
         This is the shared transport for the JSON, text (CSV), and empty (204)
         response wrappers. It reads the body as text (so non-JSON responses like
         CSV are supported), raises for a PurpleAir error payload, and returns the
-        raw body text.
+        raw body text. A bad byte in an error body is replaced, so it never hides
+        the HTTP status, while one in a success body raises.
 
         Args:
             method: An HTTP method.
@@ -70,7 +71,7 @@ class API:
 
         Raises:
             RequestError: Raised on an HTTP or connection error that carries no
-                PurpleAir error payload.
+                PurpleAir error payload, or on a body that is not valid text.
         """
         url: str = f"{API_URL_BASE}{endpoint}"
 
@@ -91,7 +92,7 @@ class API:
         failure: ClientError | TimeoutError | None = None
         try:
             async with session.request(method, url, **kwargs) as resp:
-                text = await resp.text()
+                text = await resp.text(errors="strict" if resp.ok else "replace")
                 raising_err = None
 
                 try:
@@ -117,6 +118,8 @@ class API:
             # produced a PurpleAir error payload - surface it as a RequestError so
             # callers only ever see this package's exceptions.
             failure = safe_cause(err)
+        except UnicodeDecodeError as err:
+            raise RequestError(f"Undecodable response from {endpoint.partition('?')[0]}: {err}") from err
         finally:
             if not use_running_session:
                 await session.close()

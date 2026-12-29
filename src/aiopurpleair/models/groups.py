@@ -16,10 +16,11 @@ from typing import Any
 
 from pydantic import ConfigDict, Field, field_validator, model_validator
 
-from aiopurpleair.const import SENSOR_FIELDS, LocationType
+from aiopurpleair.const import LocationType
 from aiopurpleair.helpers.model import PurpleAirBaseModel
 from aiopurpleair.helpers.validator import validate_timestamp
-from aiopurpleair.models.sensors import SensorModel
+from aiopurpleair.helpers.validator.sensors import validate_fields
+from aiopurpleair.models.sensors import SensorModel, build_sensors
 
 
 class GroupSummary(PurpleAirBaseModel):
@@ -154,29 +155,9 @@ class GetMembersResponse(PurpleAirBaseModel):
     timestamp_utc: datetime = Field(alias="time_stamp")
     data_timestamp_utc: datetime = Field(alias="data_time_stamp")
 
-    @model_validator(mode="before")
-    @classmethod
-    def validate_fields(cls, values: dict[str, Any]) -> dict[str, Any]:
-        """Reshape the row-oriented data into a mapping keyed by sensor index.
+    validate_fields = field_validator("fields")(validate_fields)
 
-        Args:
-            values: The response payload.
-
-        Returns:
-            The response payload with ``data`` keyed by sensor index.
-
-        Raises:
-            ValueError: An unknown field was received.
-        """
-        for field in values["fields"]:
-            if field not in SENSOR_FIELDS:
-                raise ValueError(f"{field} is an unknown field")
-
-        values["data"] = {
-            sensor_values[0]: SensorModel.model_validate(dict(zip(values["fields"], sensor_values, strict=True)))
-            for sensor_values in values["data"]
-        }
-        return values
+    validate_data = field_validator("data", mode="before")(build_sensors)
 
     validate_timestamp_utc = field_validator("timestamp_utc", mode="before")(validate_timestamp)
 
