@@ -100,7 +100,7 @@ The live-test credentials file is the one piece of local state that is not recov
 
 CI logs are the primary record: the PR gate in [`test-pull-request.yml`](./.github/workflows/test-pull-request.yml) and the publisher in [`publish-release.yml`](./.github/workflows/publish-release.yml). Coverage reports upload to Codecov, best-effort and `continue-on-error`, so a Codecov outage never reds a PR.
 
-The library itself emits no logging. It raises typed exceptions from [`errors.py`](./src/aiopurpleair/errors.py) instead, so a consumer's own logger sees the failure with the API's error code preserved. When debugging a live-API mismatch, run the opt-in live layer above with `-v` rather than adding logging to the shipped surface.
+The library logs one thing: each JSON response body it parses, at `DEBUG` on the `aiopurpleair` logger. The body can hold a private sensor's data, so treat that log as sensitive. Failures are not logged. They raise typed exceptions from [`errors.py`](./src/aiopurpleair/errors.py), so a consumer's own logger sees the failure with the API's error code preserved. When debugging a live-API mismatch, turn that logger on or run the opt-in live layer above with `-v`. Do not add logging to the shipped surface.
 
 ## Tool Usage
 

@@ -438,3 +438,46 @@ async def test_get_sensor_history_validation_error(aresponses: MockServer) -> No
             _ = await api.sensors.async_get_sensor_history_csv(12345, ["foobar"])
 
     aresponses.assert_plan_strictly_followed()
+
+
+@pytest.mark.asyncio
+async def test_get_sensors_sends_every_filter(aresponses: MockServer) -> None:
+    """Every filter the caller passes reaches the API under its own query name.
+
+    Args:
+        aresponses: An aresponses server.
+    """
+    aresponses.add(
+        "api.purpleair.com",
+        "/v1/sensors",
+        "get",
+        response=aiohttp.web_response.json_response(json.loads(load_fixture("get_sensors_response.json")), status=200),
+    )
+
+    async with aiohttp.ClientSession() as session:
+        api = API(TEST_API_KEY, session=session)
+        await api.sensors.async_get_sensors(
+            ["name"],
+            location_type=LocationType.INSIDE,
+            max_age=60,
+            modified_since_utc=datetime(2022, 11, 3, 15, 46, 21, tzinfo=UTC),
+            nw_latitude=2.0,
+            nw_longitude=1.0,
+            read_keys=["EXAMPLEREADKEY"],
+            se_latitude=1.0,
+            se_longitude=2.0,
+            sensor_indices=[131075, 131079],
+        )
+
+    assert dict(aresponses.history[0].request.query) == {
+        "fields": "name",
+        "location_type": "1",
+        "max_age": "60",
+        "modified_since": "1667490381",
+        "nwlat": "2.0",
+        "nwlng": "1.0",
+        "read_keys": "EXAMPLEREADKEY",
+        "selat": "1.0",
+        "selng": "2.0",
+        "show_only": "131075,131079",
+    }

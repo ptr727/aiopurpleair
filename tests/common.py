@@ -10,8 +10,16 @@ from aiohttp import web
 TEST_API_KEY = "abcde12345"
 
 
+class Exchange(Protocol):
+    """The part of an untyped ``aresponses`` history entry these tests read."""
+
+    request: web.Request
+
+
 class MockServer(Protocol):
     """The part of the untyped ``aresponses`` fixture these tests call."""
+
+    history: list[Exchange]
 
     def add(self, host_pattern: str, path_pattern: str, method_pattern: str, *, response: web.StreamResponse) -> None:
         """Queue a response for a matching request."""
