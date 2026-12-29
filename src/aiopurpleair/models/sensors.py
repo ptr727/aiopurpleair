@@ -13,8 +13,8 @@ from aiopurpleair.helpers.model import PurpleAirBaseModel
 from aiopurpleair.helpers.validator import validate_timestamp
 from aiopurpleair.helpers.validator.sensors import (
     validate_channel_flag,
+    validate_fields,
     validate_fields_request,
-    validate_fields_response,
     validate_latitude,
     validate_longitude,
 )
@@ -452,7 +452,7 @@ class GetSensorsResponse(PurpleAirBaseModel):
     data_timestamp_utc: datetime = Field(alias="data_time_stamp")
     timestamp_utc: datetime = Field(alias="time_stamp")
 
-    validate_fields = field_validator("fields")(validate_fields_response)
+    validate_fields = field_validator("fields")(validate_fields)
 
     validate_data = field_validator("data", mode="before")(build_sensors)
 
