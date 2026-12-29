@@ -6,8 +6,8 @@ from datetime import datetime
 
 from pydantic import Field, field_validator
 
-from aiopurpleair.helpers.model import PurpleAirBaseModel
-from aiopurpleair.helpers.validator import validate_timestamp
+from ptr727_aiopurpleair.helpers.model import PurpleAirBaseModel
+from ptr727_aiopurpleair.helpers.validator import validate_timestamp
 
 
 class GetOrganizationResponse(PurpleAirBaseModel):

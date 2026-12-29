@@ -6,9 +6,9 @@ the `aiopurpleair` library (https://github.com/bachya/aiopurpleair), licensed
 under the MIT License, Copyright (c) 2024 Aaron Bach.
 
 This repository is an independent continuation of that library.
-The import package name remains `aiopurpleair`; the distribution
-name `ptr727-aiopurpleair` keeps it distinct from the original `aiopurpleair`
-distribution on PyPI.
+The distribution name `ptr727-aiopurpleair` and the import package name
+`ptr727_aiopurpleair` keep it distinct from the original `aiopurpleair`
+distribution on PyPI, so both can be installed together.
 
 The original MIT copyright notice is retained in LICENSE alongside that of the current
 maintainer.

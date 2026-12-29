@@ -16,11 +16,11 @@ from typing import Any
 
 from pydantic import ConfigDict, Field, field_validator, model_validator
 
-from aiopurpleair.const import LocationType
-from aiopurpleair.helpers.model import PurpleAirBaseModel
-from aiopurpleair.helpers.validator import validate_timestamp
-from aiopurpleair.helpers.validator.sensors import validate_fields
-from aiopurpleair.models.sensors import SensorModel, build_sensors
+from ptr727_aiopurpleair.const import LocationType
+from ptr727_aiopurpleair.helpers.model import PurpleAirBaseModel
+from ptr727_aiopurpleair.helpers.validator import validate_timestamp
+from ptr727_aiopurpleair.helpers.validator.sensors import validate_fields
+from ptr727_aiopurpleair.models.sensors import SensorModel, build_sensors
 
 
 class GroupSummary(PurpleAirBaseModel):

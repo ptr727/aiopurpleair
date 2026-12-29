@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from aiopurpleair.const import LocationType
-from aiopurpleair.endpoints import APIEndpointsBase
-from aiopurpleair.models.groups import (
+from ptr727_aiopurpleair.const import LocationType
+from ptr727_aiopurpleair.endpoints import APIEndpointsBase
+from ptr727_aiopurpleair.models.groups import (
     CreateGroupRequest,
     CreateGroupResponse,
     CreateMemberRequest,
@@ -16,7 +16,7 @@ from aiopurpleair.models.groups import (
     GetMemberResponse,
     GetMembersResponse,
 )
-from aiopurpleair.models.sensors import (
+from ptr727_aiopurpleair.models.sensors import (
     GetSensorHistoryRequest,
     GetSensorRequest,
     GetSensorsRequest,

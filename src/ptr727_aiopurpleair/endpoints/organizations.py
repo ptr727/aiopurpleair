@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from aiopurpleair.endpoints import APIEndpointsBase
-from aiopurpleair.models.organizations import GetOrganizationResponse
+from ptr727_aiopurpleair.endpoints import APIEndpointsBase
+from ptr727_aiopurpleair.models.organizations import GetOrganizationResponse
 
 
 class OrganizationsEndpoints(APIEndpointsBase):  # pylint: disable=too-few-public-methods

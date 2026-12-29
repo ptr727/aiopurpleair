@@ -2,7 +2,7 @@
 
 import pytest
 
-from aiopurpleair.util.geo import GeoLocation
+from ptr727_aiopurpleair.util.geo import GeoLocation
 
 
 @pytest.mark.parametrize(

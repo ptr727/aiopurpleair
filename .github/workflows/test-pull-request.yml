@@ -48,7 +48,7 @@ jobs:
         with:
           filters: |
             release:
-              - 'src/aiopurpleair/**'
+              - 'src/ptr727_aiopurpleair/**'
               - 'README.md'
               - 'LICENSE'
               - 'NOTICE'
@@ -92,7 +92,7 @@ jobs:
       enable_dotnet_publish: false
       pypi_project_dir: .
       # The hub default stamps __version__ there, and D1.8 installs and tests the built wheel and sdist under each listed line.
-      pypi_version_file: src/aiopurpleair/_version.py
+      pypi_version_file: src/ptr727_aiopurpleair/_version.py
       python-versions: '["3.13", "3.14"]'
 
   # Single required status check, its name being the context the live branch rulesets require.
