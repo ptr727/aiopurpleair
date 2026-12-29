@@ -322,8 +322,9 @@ def raise_error(resp: ClientResponse, payload: dict[str, Any], raising_err: Clie
         raise RequestError(f"HTTP error querying {url}: {cause}") from cause
 
     exc_cls = ERROR_CODE_MAP.get(error_code, RequestError) if isinstance(error_code, str) else RequestError
-    detail = payload.get("description") or (error_code if cause is None else f"{error_code} ({cause})")
-    err_msg = f"Error while querying {url}: {detail}"
+    err_msg = f"Error while querying {url}: {error_code}"
+    if detail := payload.get("description") or cause:
+        err_msg = f"{err_msg}: {detail}"
     if cause is None:
         raise exc_cls(err_msg)
     raise exc_cls(err_msg) from cause

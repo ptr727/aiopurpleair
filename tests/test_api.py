@@ -309,6 +309,7 @@ def test_raise_error_surfaces_http_error_without_payload() -> None:
     [
         (429, b'{"error": "RateLimitExceededError"}', RateLimitExceededError, "RateLimitExceededError"),
         (404, b'{"error": {"code": 404}}', RequestError, "{'code': 404}"),
+        (400, b'{"error": "NewCodeError", "description": "x"}', RequestError, "NewCodeError: x"),
         (502, b"\xff\xfe bad gateway", RequestError, "Bad Gateway"),
         (429, b'{"error": "RateLimitExceededError", "description": "slow \xff"}', RateLimitExceededError, "slow"),
     ],
@@ -428,8 +429,11 @@ def test_row_without_usable_sensor_index(
         fields: The fields the response names.
         row: The one row the response holds.
     """
-    with pytest.raises(ValidationError, match="sensor_index"):
+    with pytest.raises(ValidationError) as captured:
         response_model.model_validate({"fields": fields, "data": [row]})
+
+    locations = [error["loc"] for error in captured.value.errors() if error["loc"][0] == "data"]
+    assert locations == [("data", "sensor_index")]
 
 
 TEST_READ_KEY = "EXAMPLEREADKEY"
