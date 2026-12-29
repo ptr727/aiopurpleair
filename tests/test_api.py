@@ -52,9 +52,15 @@ from aiopurpleair.errors import (
     raise_error,
 )
 from aiopurpleair.helpers.model import PurpleAirBaseModel
-from aiopurpleair.models.groups import CreateMemberRequest
+from aiopurpleair.models.groups import CreateMemberRequest, GetMembersResponse
 from aiopurpleair.models.keys import ApiKeyType, GetKeysResponse
-from aiopurpleair.models.sensors import GetSensorHistoryRequest, GetSensorRequest, GetSensorsRequest
+from aiopurpleair.models.sensors import (
+    GetSensorHistoryRequest,
+    GetSensorHistoryResponse,
+    GetSensorRequest,
+    GetSensorsRequest,
+    GetSensorsResponse,
+)
 from tests.common import TEST_API_KEY, MockServer, load_fixture
 
 
@@ -295,6 +301,135 @@ def test_raise_error_surfaces_http_error_without_payload() -> None:
     assert "502 Bad Gateway" in str(captured.value)
 
     raise_error(resp, {"unexpected": "shape"}, None)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("status", "body", "err_type", "expected"),
+    [
+        (429, b'{"error": "RateLimitExceededError"}', RateLimitExceededError, "RateLimitExceededError"),
+        (404, b'{"error": {"code": 404}}', RequestError, "{'code': 404}"),
+        (502, b"\xff\xfe bad gateway", RequestError, "Bad Gateway"),
+        (429, b'{"error": "RateLimitExceededError", "description": "slow \xff"}', RateLimitExceededError, "slow"),
+    ],
+)
+async def test_malformed_error_body(
+    aresponses: MockServer, status: int, body: bytes, err_type: type[RequestError], expected: str
+) -> None:
+    """A malformed error body still raises a RequestError that carries the HTTP status.
+
+    Args:
+        aresponses: An aresponses server.
+        status: The HTTP status the server answers with.
+        body: The raw body the server answers with.
+        err_type: The exception class that should be raised.
+        expected: Text the message carries.
+    """
+    aresponses.add(
+        "api.purpleair.com",
+        "/v1/keys",
+        "get",
+        response=aiohttp.web_response.Response(
+            status=status, body=body, content_type="application/json", charset="utf-8"
+        ),
+    )
+
+    async with aiohttp.ClientSession() as session:
+        api = API(TEST_API_KEY, session=session)
+        with pytest.raises(RequestError) as captured:
+            await api.keys.async_check_api_key()
+
+    assert type(captured.value) is err_type
+    assert expected in str(captured.value)
+    assert str(status) in str(captured.value.__cause__)
+
+
+def test_error_payload_without_description_or_http_error() -> None:
+    """An error code that arrives alone on an HTTP 200 is named in the message."""
+    resp = MagicMock(url="https://api.purpleair.com/v1/sensors")
+    with pytest.raises(DataInitializingError, match=r"DataInitializingError$"):
+        raise_error(resp, {"error": "DataInitializingError"}, None)
+
+
+@pytest.mark.asyncio
+async def test_undecodable_success_body(aresponses: MockServer) -> None:
+    """A success body that is not valid in its charset raises rather than returning altered text.
+
+    Args:
+        aresponses: An aresponses server.
+    """
+    aresponses.add(
+        "api.purpleair.com",
+        "/v1/sensors/1/history/csv",
+        "get",
+        response=aiohttp.web_response.Response(body=b"name\n\xff\n", content_type="text/csv", charset="utf-8"),
+    )
+
+    async with aiohttp.ClientSession() as session:
+        api = API(TEST_API_KEY, session=session)
+        with pytest.raises(RequestError, match="Undecodable response from /sensors/1/history/csv"):
+            await api.sensors.async_get_sensor_history_csv(1, ["name"])
+
+
+ROW_MODELS = [GetSensorsResponse, GetMembersResponse, GetSensorHistoryResponse]
+
+MALFORMED_BODIES: list[tuple[object, str]] = [
+    ({}, "Field required"),
+    ([], "valid dictionary"),
+    ({"data": []}, "rows cannot be read without valid fields"),
+    ({"fields": ["name"]}, "Field required"),
+    ({"fields": [{}], "data": []}, "valid string"),
+    ({"fields": ["name"], "data": 1}, "not a list of rows"),
+    ({"fields": ["name"], "data": [1]}, "a row is not a list"),
+    ({"fields": ["name"], "data": [[]]}, "shorter than"),
+    ({"time_stamp": None}, "None is an invalid timestamp"),
+    ({"time_stamp": 10**30}, "is an invalid timestamp"),
+]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("response_model", ROW_MODELS)
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    MALFORMED_BODIES,
+)
+async def test_malformed_success_body(
+    aresponses: MockServer, response_model: type[PurpleAirBaseModel], body: object, expected: str
+) -> None:
+    """A JSON body that does not fit its model raises a RequestError naming what is wrong.
+
+    Args:
+        aresponses: An aresponses server.
+        response_model: A model whose response carries rows.
+        body: The JSON body the server answers with.
+        expected: Text the message carries.
+    """
+    aresponses.add("api.purpleair.com", "/v1/rows", "get", response=aiohttp.web_response.json_response(body))
+
+    async with aiohttp.ClientSession() as session:
+        api = API(TEST_API_KEY, session=session)
+        with pytest.raises(RequestError, match="Error while parsing response from /rows") as captured:
+            await api.async_request("get", "/rows", response_model)
+
+    assert expected in str(captured.value)
+
+
+@pytest.mark.parametrize("response_model", [GetSensorsResponse, GetMembersResponse])
+@pytest.mark.parametrize(
+    ("fields", "row"), [([], []), (["name"], ["Patio"]), (["sensor_index"], [[1]]), (["sensor_index"], [None])]
+)
+def test_row_without_usable_sensor_index(
+    response_model: type[PurpleAirBaseModel], fields: list[str], row: list[object]
+) -> None:
+    """A sensor row that names no usable sensor index is a validation error.
+
+    Args:
+        response_model: A model whose response is keyed by sensor index.
+        fields: The fields the response names.
+        row: The one row the response holds.
+    """
+    with pytest.raises(ValidationError, match="sensor_index"):
+        response_model.model_validate({"fields": fields, "data": [row]})
 
 
 TEST_READ_KEY = "EXAMPLEREADKEY"

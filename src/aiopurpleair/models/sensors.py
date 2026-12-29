@@ -4,16 +4,17 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 
-from pydantic import ConfigDict, Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
-from aiopurpleair.const import SENSOR_FIELDS, ChannelFlag, ChannelState, LocationType
+from aiopurpleair.const import ChannelFlag, ChannelState, LocationType
 from aiopurpleair.helpers.model import PurpleAirBaseModel
 from aiopurpleair.helpers.validator import validate_timestamp
 from aiopurpleair.helpers.validator.sensors import (
     validate_channel_flag,
     validate_fields_request,
+    validate_fields_response,
     validate_latitude,
     validate_longitude,
 )
@@ -224,6 +225,46 @@ class SensorModel(PurpleAirBaseModel):
     validate_longitude = field_validator("longitude")(validate_longitude)
 
 
+def build_rows(rows: object, info: ValidationInfo) -> list[dict[str, Any]]:
+    """Zip each row of a response's ``data`` into a ``{field: value}`` mapping.
+
+    Args:
+        rows: The raw ``data`` value.
+        info: The validation state, which holds the response's ``fields``.
+
+    Returns:
+        One mapping per row.
+
+    Raises:
+        ValueError: Raised when ``data`` is not a list of rows matching ``fields``.
+    """
+    fields: list[str] | None = info.data.get("fields")
+    if fields is None:
+        raise ValueError("rows cannot be read without valid fields")
+    if not isinstance(rows, list):
+        raise ValueError("not a list of rows")
+    mappings: list[dict[str, Any]] = []
+    for row in cast(list[object], rows):
+        if not isinstance(row, list):
+            raise ValueError("a row is not a list")
+        mappings.append(dict(zip(fields, cast(list[object], row), strict=True)))
+    return mappings
+
+
+def build_sensors(rows: object, info: ValidationInfo) -> dict[int, SensorModel]:
+    """Build the sensors of a response's ``data``, keyed by sensor index.
+
+    Args:
+        rows: The raw ``data`` value.
+        info: The validation state, which holds the response's ``fields``.
+
+    Returns:
+        The sensors by sensor index.
+    """
+    sensors = [SensorModel.model_validate(row) for row in build_rows(rows, info)]
+    return {sensor.sensor_index: sensor for sensor in sensors}
+
+
 class GetSensorRequest(PurpleAirBaseModel):
     """Define a request to GET /v1/sensors/:sensor_index."""
 
@@ -290,19 +331,7 @@ class GetSensorHistoryResponse(PurpleAirBaseModel):
     start_timestamp_utc: datetime = Field(alias="start_timestamp")
     end_timestamp_utc: datetime = Field(alias="end_timestamp")
 
-    @model_validator(mode="before")
-    @classmethod
-    def build_data(cls, values: dict[str, Any]) -> dict[str, Any]:
-        """Zip each history row into a ``{field: value}`` mapping.
-
-        Args:
-            values: The response payload.
-
-        Returns:
-            The response payload with ``data`` reshaped into per-row mappings.
-        """
-        values["data"] = [dict(zip(values["fields"], row, strict=True)) for row in values["data"]]
-        return values
+    validate_data = field_validator("data", mode="before")(build_rows)
 
     validate_timestamp_utc = field_validator("timestamp_utc", mode="before")(validate_timestamp)
 
@@ -320,7 +349,7 @@ class GetSensorsRequest(PurpleAirBaseModel):
 
     location_type: int | None = None
     max_age: int | None = None
-    modified_since: int | None = Field(alias="modified_since_utc", default=None)
+    modified_since: int | None = None
     nwlat: float | None = None
     nwlng: float | None = None
     read_keys: str | None = None
@@ -423,30 +452,9 @@ class GetSensorsResponse(PurpleAirBaseModel):
     data_timestamp_utc: datetime = Field(alias="data_time_stamp")
     timestamp_utc: datetime = Field(alias="time_stamp")
 
-    @model_validator(mode="before")
-    @classmethod
-    def validate_fields(cls, values: dict[str, Any]) -> dict[str, Any]:
-        """Validate the fields string.
+    validate_fields = field_validator("fields")(validate_fields_response)
 
-        Args:
-            values: The response payload.
-
-        Returns:
-            The response payload with validated fields.
-
-        Raises:
-            ValueError: An invalid API key type was received.
-        """
-        for field in values["fields"]:
-            if field not in SENSOR_FIELDS:
-                raise ValueError(f"{field} is an unknown field")
-
-        values["data"] = {
-            sensor_values[0]: SensorModel.model_validate(dict(zip(values["fields"], sensor_values, strict=True)))
-            for sensor_values in values["data"]
-        }
-
-        return values
+    validate_data = field_validator("data", mode="before")(build_sensors)
 
     validate_data_timestamp_utc = field_validator("data_timestamp_utc", mode="before")(validate_timestamp)
 

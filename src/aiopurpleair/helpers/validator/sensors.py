@@ -40,6 +40,25 @@ def validate_fields_request(value: list[str]) -> str:
     return ",".join(value)
 
 
+def validate_fields_response(value: list[str]) -> list[str]:
+    """Validate the sensor fields a response names.
+
+    Args:
+        value: A list of field strings.
+
+    Returns:
+        The list, if every field is known.
+
+    Raises:
+        ValueError: An unknown field was received.
+    """
+    for field in value:
+        if field not in SENSOR_FIELDS:
+            raise ValueError(f"{field} is an unknown field")
+
+    return value
+
+
 def validate_latitude(value: float | None) -> float | None:
     """Validate a latitude.
 
