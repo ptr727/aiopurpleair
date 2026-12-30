@@ -9,13 +9,13 @@ from aiohttp import ClientSession, ClientTimeout
 from aiohttp.client_exceptions import ClientError
 from pydantic import ValidationError
 
-from aiopurpleair.const import LOGGER
-from aiopurpleair.endpoints.groups import GroupsEndpoints
-from aiopurpleair.endpoints.keys import KeysEndpoints
-from aiopurpleair.endpoints.organizations import OrganizationsEndpoints
-from aiopurpleair.endpoints.sensors import SensorsEndpoints
-from aiopurpleair.errors import RequestError, raise_error, safe_cause
-from aiopurpleair.helpers.model import PurpleAirBaseModelT
+from ptr727_aiopurpleair.const import LOGGER
+from ptr727_aiopurpleair.endpoints.groups import GroupsEndpoints
+from ptr727_aiopurpleair.endpoints.keys import KeysEndpoints
+from ptr727_aiopurpleair.endpoints.organizations import OrganizationsEndpoints
+from ptr727_aiopurpleair.endpoints.sensors import SensorsEndpoints
+from ptr727_aiopurpleair.errors import RequestError, raise_error, safe_cause
+from ptr727_aiopurpleair.helpers.model import PurpleAirBaseModelT
 
 API_URL_BASE = "https://api.purpleair.com/v1"
 

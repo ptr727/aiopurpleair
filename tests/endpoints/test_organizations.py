@@ -10,9 +10,9 @@ import aiohttp
 import aiohttp.web_response
 import pytest
 
-from aiopurpleair import API
-from aiopurpleair.errors import RequestError
-from aiopurpleair.models.organizations import GetOrganizationResponse
+from ptr727_aiopurpleair import API
+from ptr727_aiopurpleair.errors import RequestError
+from ptr727_aiopurpleair.models.organizations import GetOrganizationResponse
 from tests.common import TEST_API_KEY, MockServer, load_fixture
 
 

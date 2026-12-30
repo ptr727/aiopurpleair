@@ -7,11 +7,11 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import ValidationError
 
-from aiopurpleair.errors import InvalidRequestError
-from aiopurpleair.helpers.model import PurpleAirBaseModel, PurpleAirBaseModelT
+from ptr727_aiopurpleair.errors import InvalidRequestError
+from ptr727_aiopurpleair.helpers.model import PurpleAirBaseModel, PurpleAirBaseModelT
 
 if TYPE_CHECKING:
-    from aiopurpleair.api import API
+    from ptr727_aiopurpleair.api import API
 
 
 class APIEndpointsBase:  # pylint: disable=too-few-public-methods

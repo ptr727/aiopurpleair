@@ -147,7 +147,7 @@ This applies to an app that runs the same steps over many items, such as files.
 
 *This section applies only to the Python side. A repo with no Python projects still carries it (the file is carried whole) and ignores it.*
 
-This repo ships an **installable PyPI package** (`ptr727-aiopurpleair`, import package `aiopurpleair`) using a **src-layout** (`src/aiopurpleair/`), the **hatchling** build backend, and **[uv][uv]** for environment and dependency management (`uv.lock` is committed). Everything runs through `uv run`.
+This repo ships an **installable PyPI package**, `ptr727-aiopurpleair`, whose import package is `ptr727_aiopurpleair`. It uses a **src-layout** (`src/ptr727_aiopurpleair/`) and the **hatchling** build backend. **[uv][uv]** manages the environment and dependencies, and `uv.lock` is committed. Everything runs through `uv run`.
 
 A profile belongs to a declared directory, not to the repository. Each deliverable takes one build-profile directory of its own, except that a uv workspace is declared once, by its root. A repository declaring no Python directory has its root gated only where it tracks a root `pyproject.toml`, as `WORKFLOW.md` D1.2 states. Lint-only Python may sit beside the component it serves. Only a split by purpose alone, within one place, is forbidden, since the file name carries the purpose. One place means directories serving the same component, or serving none.
 
@@ -192,7 +192,7 @@ The Python clean-compile (see [Clean-Compile Verification](#clean-compile-verifi
 Standard src-layout - the import package lives under `src/`, is built into a wheel by hatchling, and is never imported from the source root:
 
 ```text
-src/aiopurpleair/
+src/ptr727_aiopurpleair/
     __init__.py            # public API re-exports (API, ...)
     _version.py            # __version__ placeholder; NBGV-stamped at build
     api.py                 # the API client
@@ -219,12 +219,12 @@ The general rules are in the `python-codestyle` Skill's [code style reference][p
 
 #### Comments
 
-- **Inline `#` comments**: keep tight and local. One line is preferred, but multi-line is fine when you need to document a non-obvious implementation constraint, a local trade-off, or coupling that future edits could easily break. Keep that rationale next to the affected block. See the tz-aware comment in [`src/aiopurpleair/helpers/validator/__init__.py`](src/aiopurpleair/helpers/validator/__init__.py) for the shape - it explains *why* the validator returns a tz-aware datetime (a downstream consumer requires it), not *what* the line does.
+- **Inline `#` comments**: keep tight and local. One line is preferred. Multi-line is fine for a non-obvious implementation constraint, a local trade-off, or coupling that future edits could easily break. Keep that rationale next to the affected block. See the tz-aware comment in [`src/ptr727_aiopurpleair/helpers/validator/__init__.py`](src/ptr727_aiopurpleair/helpers/validator/__init__.py) for the shape. It explains *why* the validator returns a tz-aware datetime, which a downstream consumer requires, not *what* the line does.
 
 #### Docstrings
 
 - Follow [PEP 257][pep257]. Focus docstrings primarily on the **behavior contract** (what callers and tests can rely on), public semantics, and edge-case expectations. Implementation-local rationale belongs in inline `#` comments, not docstrings.
-- For non-trivial behavior - contracts a test pins, edge cases callers must know about, load-bearing design trade-offs - write a one-line summary, blank line, then a details paragraph. Use the `Args:` / `Returns:` / `Raises:` sections already established across the codebase (see [`src/aiopurpleair/errors.py`](src/aiopurpleair/errors.py)'s `raise_error`).
+- For non-trivial behavior, write a one-line summary, a blank line, then a details paragraph. That covers contracts a test pins, edge cases callers must know about, and load-bearing design trade-offs. Use the `Args:` / `Returns:` / `Raises:` sections already established across the codebase (see [`src/ptr727_aiopurpleair/errors.py`](src/ptr727_aiopurpleair/errors.py)'s `raise_error`).
 
 #### Type Hints
 
@@ -241,7 +241,7 @@ The general rules are in the `python-codestyle` Skill's [code style reference][p
 
 #### Imports
 
-- **Let ruff sort imports.** The `I` rule family (isort-equivalent) is enabled; don't hand-sort. Standard library first, then third-party, then first-party (`aiopurpleair`).
+- **Let ruff sort imports.** The `I` rule family (isort-equivalent) is enabled, so don't hand-sort. Standard library first, then third-party, then first-party (`ptr727_aiopurpleair`).
 
 #### Patterns to Avoid
 
@@ -254,7 +254,7 @@ The general rules are in the `python-codestyle` Skill's [code style reference][p
 - `pytest` with the configuration in `pyproject.toml` `[tool.pytest.ini_options]` (`asyncio_mode = "auto"`, `testpaths = ["tests"]`, `--strict-markers`, `--strict-config`). Run with `uv run pytest`.
 - **A test lives in a `tests/` directory, never inside the production file it tests.** A deployed script may keep a `--selftest` that runs a small smoke check in seconds, and the case matrix lives in `tests/`. A self-test shipped inside the file it tests grows the file every reviewer reads, and its cases can come to outweigh the code they test.
 - **A hub-hosted standalone script that needs a third-party library declares it in PEP 723 inline script metadata, and runs as `uv run --no-project --script "<path>"`.** The block opens on `# /// script`, closes on `# ///`, and carries `dependencies` and `requires-python`. The fleet already installs uv on hosts and in CI. `--no-project` keeps uv from syncing the project around a script that has no block yet, where it would write a lockfile and a virtual environment. A script with no such block runs under `python3` and uv alike. A hook an agent harness runs on every tool call stays standard-library only, since it runs before any toolchain is guaranteed.
-- **100% coverage is a hard gate.** `[tool.coverage.report]` sets `fail_under = 100` over the `aiopurpleair` source; a line the tests don't reach reds the run. Cover the branch, or justify an exclusion via the existing `exclude_lines` (`raise NotImplementedError`, `if TYPE_CHECKING:`) - don't lower the floor.
+- **100% coverage is a hard gate.** `[tool.coverage.report]` sets `fail_under = 100` over the `ptr727_aiopurpleair` source. A line the tests don't reach reds the run. Cover the branch, or justify an exclusion via the existing `exclude_lines` (`raise NotImplementedError`, `if TYPE_CHECKING:`). Don't lower the floor.
 - **Snapshot tests use [syrupy][syrupy].** They assert whole response-model shapes. Regenerate with `uv run pytest --snapshot-update` **only** when a model changes intentionally, and review the snapshot diff like any other code - a snapshot churned to make a test pass is a silent contract change.
 - One test module per source module. Test functions named `test_<scenario>_<expected_behavior>` - descriptive, not numbered.
 - Use fixtures for shared setup instead of setup/teardown methods. **Avoid mocking when fakes work** - hand-rolled fakes (or `aresponses` for HTTP) are usually clearer and break less than `unittest.mock` magic.
@@ -271,7 +271,7 @@ The general rules are in the `python-codestyle` Skill's [code style reference][p
 
 ### Versioning
 
-The package version lives nowhere in the committed tree as a real number: `src/aiopurpleair/_version.py` carries a placeholder `__version__` (the single source hatchling reads via `[tool.hatch.version]`). At build time NBGV computes the real version from `version.json` (SemVer base `1.0` plus git height) and the build task `sed`s the PEP 440 form into `_version.py` **on the runner only**, with no commit. See [WORKFLOW.md](./WORKFLOW.md) for the full version model. Don't hand-edit the placeholder to a real version, and don't create manual tags.
+The package version lives nowhere in the committed tree as a real number. `src/ptr727_aiopurpleair/_version.py` carries a placeholder `__version__`, the single source hatchling reads via `[tool.hatch.version]`. At build time NBGV computes the real version from `version.json`, which holds the SemVer base `2.0`, plus git height. The build task then `sed`s the PEP 440 form into `_version.py` **on the runner only**, with no commit. See [WORKFLOW.md](./WORKFLOW.md) for the full version model. Don't hand-edit the placeholder to a real version, and don't create manual tags.
 
 ### Linter Cleanliness
 

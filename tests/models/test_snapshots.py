@@ -9,7 +9,7 @@ from typing import Any
 
 from syrupy.assertion import SnapshotAssertion
 
-from aiopurpleair.models.groups import (
+from ptr727_aiopurpleair.models.groups import (
     CreateGroupResponse,
     CreateMemberResponse,
     GetGroupResponse,
@@ -17,9 +17,9 @@ from aiopurpleair.models.groups import (
     GetMemberResponse,
     GetMembersResponse,
 )
-from aiopurpleair.models.keys import GetKeysResponse
-from aiopurpleair.models.organizations import GetOrganizationResponse
-from aiopurpleair.models.sensors import GetSensorHistoryResponse, GetSensorsResponse
+from ptr727_aiopurpleair.models.keys import GetKeysResponse
+from ptr727_aiopurpleair.models.organizations import GetOrganizationResponse
+from ptr727_aiopurpleair.models.sensors import GetSensorHistoryResponse, GetSensorsResponse
 
 
 def test_get_keys_response_snapshot(get_keys_response: dict[str, Any], snapshot: SnapshotAssertion) -> None:

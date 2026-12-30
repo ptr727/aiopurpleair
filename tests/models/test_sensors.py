@@ -8,8 +8,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from aiopurpleair.const import LocationType
-from aiopurpleair.models.sensors import (
+from ptr727_aiopurpleair.const import LocationType
+from ptr727_aiopurpleair.models.sensors import (
     GetSensorsRequest,
     GetSensorsResponse,
 )

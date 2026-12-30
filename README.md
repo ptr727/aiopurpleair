@@ -24,6 +24,12 @@ A release is cut when an automated dependency or code-generation update reaches 
 
 ### Release Notes <!-- omit from toc -->
 
+**Version 2.0**:
+
+- ⚠️ The import package is now `ptr727_aiopurpleair`, renamed from `aiopurpleair`. Update every `import aiopurpleair` and `from aiopurpleair import ...`. The PyPI name stays `ptr727-aiopurpleair`.
+- ⚠️ The logger is now `ptr727_aiopurpleair`, following the package name.
+- The library no longer shares a package directory with the original `aiopurpleair` distribution, so both can be installed together. Upgrading from 1.0 beside the original removes the files they shared, so reinstall the original afterwards. See [Release History](./HISTORY.md).
+
 **Version 1.0**:
 
 - Initial release of the library published as `ptr727-aiopurpleair`, and the continuation of the abandoned upstream PR [bachya/aiopurpleair#719][bachya-pr-link].
@@ -46,7 +52,7 @@ Get started with aiopurpleair in two easy steps:
 1. **Add aiopurpleair to your project**:
 
     ```shell
-    # Add the package to your project (import name stays `aiopurpleair`)
+    # Add the package to your project (import name is `ptr727_aiopurpleair`)
     pip install ptr727-aiopurpleair
     ```
 
@@ -55,7 +61,7 @@ Get started with aiopurpleair in two easy steps:
     ```python
     import asyncio
 
-    from aiopurpleair import API
+    from ptr727_aiopurpleair import API
 
 
     async def main() -> None:
@@ -112,8 +118,8 @@ pip install ptr727-aiopurpleair
 ```
 
 ```python
-# Import the library (the import name stays `aiopurpleair`)
-import aiopurpleair
+# Import the library (the import name is `ptr727_aiopurpleair`)
+import ptr727_aiopurpleair
 ```
 
 **Dependencies**:
@@ -129,7 +135,7 @@ In-depth documentation on the API is available from [PurpleAir][purpleair-api-li
 ```python
 import asyncio
 
-from aiopurpleair import API
+from ptr727_aiopurpleair import API
 
 
 async def main() -> None:
@@ -148,7 +154,7 @@ asyncio.run(main())
 ```python
 import asyncio
 
-from aiopurpleair import API
+from ptr727_aiopurpleair import API
 
 
 async def main() -> None:
@@ -171,7 +177,7 @@ Fetch a historical time series for a sensor, as parsed JSON or as raw CSV. The a
 import asyncio
 from datetime import UTC, datetime, timedelta
 
-from aiopurpleair import API
+from ptr727_aiopurpleair import API
 
 
 async def main() -> None:
@@ -207,7 +213,7 @@ The organization endpoint reports the account's remaining API points and consump
 ```python
 import asyncio
 
-from aiopurpleair import API
+from ptr727_aiopurpleair import API
 
 
 async def main() -> None:
@@ -230,7 +236,7 @@ Groups organize sensors for data access. Create and delete operations require a 
 ```python
 import asyncio
 
-from aiopurpleair import API
+from ptr727_aiopurpleair import API
 
 
 async def main() -> None:
@@ -265,8 +271,8 @@ Each documented PurpleAir API error code maps to a specific exception subclass, 
 ```python
 import asyncio
 
-from aiopurpleair import API
-from aiopurpleair.errors import InvalidApiKeyError, RateLimitExceededError
+from ptr727_aiopurpleair import API
+from ptr727_aiopurpleair.errors import InvalidApiKeyError, RateLimitExceededError
 
 
 async def main() -> None:
@@ -296,7 +302,7 @@ import asyncio
 
 from aiohttp import ClientSession
 
-from aiopurpleair import API
+from ptr727_aiopurpleair import API
 
 
 async def main() -> None:
@@ -313,7 +319,7 @@ asyncio.run(main())
 
 **Build process and artifacts**:
 
-- **Package**: a Python wheel + sdist (`ptr727-aiopurpleair`), built with the [hatchling][hatchling-link] backend on a src-layout ([`src/aiopurpleair/`](./src/aiopurpleair/)) and managed with [uv][uv-link].
+- **Package**: a Python wheel + sdist (`ptr727-aiopurpleair`), built with the [hatchling][hatchling-link] backend on a src-layout ([`src/ptr727_aiopurpleair/`](./src/ptr727_aiopurpleair/)) and managed with [uv][uv-link].
 - **Versioning**: automatic via [Nerdbank.GitVersioning][nbgv-link] from the major.minor base in [`version.json`](./version.json) plus git height. `main` builds a clean stable `X.Y.Z`, `develop` a `X.Y.Z.dev0` prerelease. There is no manual tagging.
 - **Publishing**: releases publish to PyPI over OIDC [Trusted Publishing][pypi-trusted-publishing-link] (no stored API token). A shipped-path merge to `main` by an allowlisted bot (stable), or a manual dispatch of `main` (stable) or `develop` (prerelease), cuts a release. The publish workflow run then creates a [GitHub Release][releases-link] and uploads the wheel + sdist to PyPI. A human merge never auto-cuts a release. See [`WORKFLOW.md`](./WORKFLOW.md) for the complete CI/CD contract.
 

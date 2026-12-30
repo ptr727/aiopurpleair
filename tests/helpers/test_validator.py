@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from aiopurpleair.helpers.validator import validate_timestamp
+from ptr727_aiopurpleair.helpers.validator import validate_timestamp
 
 
 def test_validate_timestamp_returns_tz_aware_utc() -> None:

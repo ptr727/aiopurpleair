@@ -20,7 +20,7 @@ on:
     branches: [main]
     # Every file the package ships is an input (D1.1), so this list matches the pull request filter in test-pull-request.yml.
     paths:
-      - 'src/aiopurpleair/**'
+      - 'src/ptr727_aiopurpleair/**'
       - 'README.md'
       - 'LICENSE'
       - 'NOTICE'
@@ -87,7 +87,7 @@ jobs:
       enable_nuget: false
       enable_dotnet_publish: false
       pypi_project_dir: .
-      pypi_version_file: src/aiopurpleair/_version.py
+      pypi_version_file: src/ptr727_aiopurpleair/_version.py
       python-versions: '["3.13", "3.14"]'
 
   # OIDC Trusted Publishing: no stored API key. Downloads this run's build artifact and uploads it to PyPI.

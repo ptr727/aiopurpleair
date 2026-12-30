@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from aiopurpleair.models.groups import GetMembersResponse
+from ptr727_aiopurpleair.models.groups import GetMembersResponse
 
 
 def test_get_members_unknown_field() -> None:
