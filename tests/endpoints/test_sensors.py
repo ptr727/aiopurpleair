@@ -441,11 +441,13 @@ async def test_get_sensor_history_validation_error(aresponses: MockServer) -> No
 
 
 @pytest.mark.asyncio
-async def test_get_sensors_sends_every_filter(aresponses: MockServer) -> None:
+@pytest.mark.parametrize("max_age", [60, 0])
+async def test_get_sensors_sends_every_filter(aresponses: MockServer, max_age: int) -> None:
     """Every filter the caller passes reaches the API under its own query name.
 
     Args:
         aresponses: An aresponses server.
+        max_age: The age filter to pass, 0 being a real value rather than an absent one.
     """
     aresponses.add(
         "api.purpleair.com",
@@ -459,7 +461,7 @@ async def test_get_sensors_sends_every_filter(aresponses: MockServer) -> None:
         await api.sensors.async_get_sensors(
             ["name"],
             location_type=LocationType.INSIDE,
-            max_age=60,
+            max_age=max_age,
             modified_since_utc=datetime(2022, 11, 3, 15, 46, 21, tzinfo=UTC),
             nw_latitude=2.0,
             nw_longitude=1.0,
@@ -472,7 +474,7 @@ async def test_get_sensors_sends_every_filter(aresponses: MockServer) -> None:
     assert dict(aresponses.history[0].request.query) == {
         "fields": "name",
         "location_type": "1",
-        "max_age": "60",
+        "max_age": str(max_age),
         "modified_since": "1667490381",
         "nwlat": "2.0",
         "nwlng": "1.0",
