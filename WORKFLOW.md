@@ -203,7 +203,7 @@ flowchart TD
 
 ## 4. Behavioral Contract: Expected Outcomes
 
-The required behaviors, organized by domain. Each is a **MUST**, and its `Output:` states what a conforming pipeline is required to hold. A workflow that violates any **applicable** guarantee is **not operational**. Items recorded N/A for this repo are listed in "Adaptation" above and are not restated here.
+The required behaviors, organized by domain. Each is a **MUST**, and its `Output:` states what a conforming pipeline is required to hold. A workflow that violates any **applicable** guarantee is **not conformant**. Items recorded N/A for this repo are listed in "Adaptation" above and are not restated here.
 
 ### D1 - PR Fast-Feedback (Smoke)
 
@@ -300,7 +300,7 @@ Evaluate every job's `if:` and `needs:` against the scenario's inputs, staticall
 
 ## 6. Configuration and Verification
 
-The workflows depend on configuration outside the YAML, and a misconfiguration surfaces only as a failed run, so it is part of "operational".
+The workflows depend on configuration outside the YAML, and a misconfiguration surfaces only as a failed run, so it is part of "conformant".
 
 **Secrets.**
 

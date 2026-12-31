@@ -2,7 +2,7 @@
 
 How an agent audits **this repository** against the fleet ground truth and reports drift. The audit is **read-only**: it produces a report (an issue, a pull request comment, or a scratch file) and never edits the repository. Converging is a separate phase, in section 6.
 
-The verdict vocabulary is fixed in section 5 below: **operational / not operational**, **N/A**, and **defect**, each judged against the applicable/absent rule. Do not invent a parallel scheme.
+The verdict vocabulary is fixed in section 5 below: **conformant / not conformant**, **N/A**, and **defect**, each judged against the applicable/absent rule. Do not invent a parallel scheme.
 
 **The deterministic half is mechanized, and it is hub-hosted rather than carried here.** Run it from a checkout of the hub, `github.com/ptr727/ProjectTemplate`, fetched immediately before it is read, per [`GOVERNANCE.md`][governance] "Hub-Hosted Tooling". Verify the host first, since a tool below its floor answers `--version`, looks healthy, and produces a wrong answer.
 
@@ -73,12 +73,12 @@ The policy must read `custom_branch_policies: true` and `protected_branches: fal
 
 ## 5. Verdict Model
 
-Per dimension, record `operational | not-operational | N/A`, each with a letter and an intent verdict:
+Per dimension, record `conformant | not-conformant | N/A`, each with a letter and an intent verdict:
 
 - A letter miss with intent satisfied is a **drift finding**: an equivalent outcome in a non-standard form, worth fixing but not a break.
-- A letter and intent miss together is a **defect**, and the repository is not operational.
+- A letter and intent miss together is a **defect**, and the repository is not conformant.
 
-The repository is **operational** only if every applicable check passes. A single applicable defect makes it not operational. N/A items are excluded and never counted as failures.
+The repository is **conformant** only if every applicable check passes. A single applicable defect makes it not conformant. N/A items are excluded and never counted as failures.
 
 ## 6. Converge, and Apply the Fixes
 
