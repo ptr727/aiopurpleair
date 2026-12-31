@@ -676,6 +676,52 @@ async def test_async_request_wraps_connection_error(monkeypatch: pytest.MonkeyPa
     assert "HTTP error requesting" in str(err.value)
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [200, 500])
+async def test_async_request_closes_only_its_own_session(
+    aresponses: MockServer, monkeypatch: pytest.MonkeyPatch, status: int
+) -> None:
+    """A session the library opens is closed, and one the caller passes stays open.
+
+    Args:
+        aresponses: An aresponses server.
+        monkeypatch: The pytest monkeypatch fixture.
+        status: The HTTP status to respond with, covering a success and a failure.
+    """
+    opened: list[aiohttp.ClientSession] = []
+
+    def open_session(**kwargs: Any) -> aiohttp.ClientSession:
+        session = aiohttp.ClientSession(**kwargs)
+        opened.append(session)
+        return session
+
+    monkeypatch.setattr("ptr727_aiopurpleair.api.ClientSession", open_session)
+
+    async def send(api: API) -> None:
+        aresponses.add(
+            "api.purpleair.com",
+            "/v1/keys",
+            "get",
+            response=aiohttp.web_response.Response(status=status, text=load_fixture("get_keys_response.json")),
+        )
+        if status == 200:
+            await api.async_request("get", "/keys", GetKeysResponse)
+        else:
+            with pytest.raises(RequestError):
+                await api.async_request("get", "/keys", GetKeysResponse)
+
+    await send(API(TEST_API_KEY))
+    assert len(opened) == 1
+    assert opened[0].closed
+
+    async with aiohttp.ClientSession() as session:
+        await send(API(TEST_API_KEY, session=session))
+        assert not session.closed
+    assert len(opened) == 1
+
+    aresponses.assert_plan_strictly_followed()
+
+
 def test_get_map_url() -> None:
     """Test getting the map URL for a sensor index."""
     api = API(TEST_API_KEY)
