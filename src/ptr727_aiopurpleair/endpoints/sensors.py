@@ -77,7 +77,8 @@ class SensorsEndpoints(APIEndpointsBase):
         Args:
             fields: The sensor data fields to include.
             location_type: An optional LocationType to filter by.
-            max_age: Filter results modified within these seconds.
+            max_age: Filter results modified within these seconds. A value of 0
+                matches sensors of any age.
             modified_since_utc: Filter results modified since a datetime.
             nw_latitude: The latitude of the NE corner of an optional bounding box.
             nw_longitude: The longitude of the NE corner of an optional bounding box.
