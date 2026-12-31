@@ -8,10 +8,11 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from ptr727_aiopurpleair.const import LocationType
+from ptr727_aiopurpleair.const import SENSOR_FIELDS, LocationType
 from ptr727_aiopurpleair.models.sensors import (
     GetSensorsRequest,
     GetSensorsResponse,
+    SensorModel,
 )
 
 
@@ -231,3 +232,45 @@ def test_get_sensors_response_errors(error_string: str, payload: dict[str, Any])
     with pytest.raises(ValidationError) as err:
         _ = GetSensorsResponse.model_validate(payload)
     assert error_string in str(err.value)
+
+
+@pytest.mark.parametrize("field", sorted(SENSOR_FIELDS - {"sensor_index"}))
+def test_get_sensors_response_accepts_null_in_an_optional_field(field: str) -> None:
+    """A null in one sensor's optional field reads as None and keeps every sensor.
+
+    Args:
+        field: The API name of the field to send as null.
+    """
+    response = GetSensorsResponse.model_validate(
+        {
+            "api_version": "V1.0.11-0.0.41",
+            "time_stamp": 1667490381,
+            "data_time_stamp": 1667490381,
+            "max_age": 0,
+            "firmware_default_version": "7.02",
+            "fields": ["sensor_index", field],
+            "data": [[131075, None], [131079, None]],
+        }
+    )
+
+    assert response.data == {index: SensorModel(sensor_index=index) for index in (131075, 131079)}
+
+
+@pytest.mark.parametrize("field", ["time_stamp", "data_time_stamp"])
+def test_get_sensors_response_rejects_null_in_a_required_timestamp(field: str) -> None:
+    """A null in a required timestamp is still an error.
+
+    Args:
+        field: The API name of the timestamp to send as null.
+    """
+    payload: dict[str, Any] = {
+        "api_version": "V1.0.11-0.0.41",
+        "time_stamp": 1667490381,
+        "data_time_stamp": 1667490381,
+        "max_age": 0,
+        "firmware_default_version": "7.02",
+        "fields": ["sensor_index"],
+        "data": [[131075]],
+    }
+    with pytest.raises(ValidationError, match="None is an invalid timestamp"):
+        GetSensorsResponse.model_validate(payload | {field: None})
