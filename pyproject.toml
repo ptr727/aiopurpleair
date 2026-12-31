@@ -107,6 +107,7 @@ reportUnnecessaryTypeIgnoreComment = "error"
 enableTypeIgnoreComments = false
 
 [tool.pytest.ini_options]
+tmp_path_retention_policy = "failed"
 minversion = "8.0"
 testpaths = ["tests"]
 asyncio_mode = "auto"
