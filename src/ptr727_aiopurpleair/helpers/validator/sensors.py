@@ -3,18 +3,20 @@
 from ptr727_aiopurpleair.const import SENSOR_FIELDS, ChannelFlag
 
 
-def validate_channel_flag(value: int) -> ChannelFlag:
+def validate_channel_flag(value: int | None) -> ChannelFlag | None:
     """Validate the channel flag.
 
     Args:
-        value: The integer-based interpretation of a channel flag.
+        value: The integer-based interpretation of a channel flag, or None.
 
     Returns:
-        A ChannelFlag value.
+        A ChannelFlag value, or None if given None.
 
     Raises:
         ValueError: Raised upon an unknown channel flag.
     """
+    if value is None:
+        return None
     try:
         return ChannelFlag(value)
     except ValueError as err:

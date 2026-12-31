@@ -10,7 +10,7 @@ from pydantic import ConfigDict, Field, ValidationInfo, field_validator, model_v
 
 from ptr727_aiopurpleair.const import ChannelFlag, ChannelState, LocationType
 from ptr727_aiopurpleair.helpers.model import PurpleAirBaseModel
-from ptr727_aiopurpleair.helpers.validator import validate_timestamp
+from ptr727_aiopurpleair.helpers.validator import validate_optional_timestamp, validate_timestamp
 from ptr727_aiopurpleair.helpers.validator.sensors import (
     validate_channel_flag,
     validate_fields,
@@ -178,45 +178,49 @@ class SensorModel(PurpleAirBaseModel):
 
     @field_validator("channel_state", mode="before")
     @classmethod
-    def validate_channel_state(cls, value: int) -> ChannelState:
+    def validate_channel_state(cls, value: int | None) -> ChannelState | None:
         """Validate the channel state.
 
         Args:
-            value: The integer-based interpretation of a channel state.
+            value: The integer-based interpretation of a channel state, or None.
 
         Returns:
-            A ChannelState value.
+            A ChannelState value, or None if given None.
 
         Raises:
-            ValueError: Raised upon an unknown location type.
+            ValueError: Raised upon an unknown channel state.
         """
+        if value is None:
+            return None
         try:
             return ChannelState(value)
         except ValueError as err:
             raise ValueError(f"{value} is an unknown channel state") from err
 
-    validate_date_created_utc = field_validator("date_created_utc", mode="before")(validate_timestamp)
+    validate_date_created_utc = field_validator("date_created_utc", mode="before")(validate_optional_timestamp)
 
-    validate_last_modified_utc = field_validator("last_modified_utc", mode="before")(validate_timestamp)
+    validate_last_modified_utc = field_validator("last_modified_utc", mode="before")(validate_optional_timestamp)
 
-    validate_last_seen_utc = field_validator("last_seen_utc", mode="before")(validate_timestamp)
+    validate_last_seen_utc = field_validator("last_seen_utc", mode="before")(validate_optional_timestamp)
 
     validate_latitude = field_validator("latitude")(validate_latitude)
 
     @field_validator("location_type", mode="before")
     @classmethod
-    def validate_location_type_response(cls, value: int) -> LocationType:
-        """Validate a location type for a request payload.
+    def validate_location_type_response(cls, value: int | None) -> LocationType | None:
+        """Validate a location type from a response payload.
 
         Args:
-            value: The integer-based interpretation of a location type.
+            value: The integer-based interpretation of a location type, or None.
 
         Returns:
-            A LocationType value.
+            A LocationType value, or None if given None.
 
         Raises:
             ValueError: Raised upon an unknown location type.
         """
+        if value is None:
+            return None
         try:
             return LocationType(value)
         except ValueError as err:
