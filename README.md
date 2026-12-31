@@ -28,7 +28,7 @@ A release is cut when an automated dependency or code-generation update reaches 
 
 - ⚠️ The import package is now `ptr727_aiopurpleair`, renamed from `aiopurpleair`. Update every `import aiopurpleair` and `from aiopurpleair import ...`. The PyPI name stays `ptr727-aiopurpleair`.
 - ⚠️ The logger is now `ptr727_aiopurpleair`, following the package name.
-- The library no longer shares a package directory with the original `aiopurpleair` distribution, so both can be installed together. Upgrading from 1.0 beside the original removes the files they shared, so reinstall the original afterwards. See [Release History](./HISTORY.md).
+- The library no longer shares a package directory with the original `aiopurpleair` distribution, so both can be installed together. Upgrading from 1.0 beside the original removes the files they shared, so reinstall the original afterwards. See [Release History][history].
 
 **Version 1.0**:
 
@@ -43,7 +43,7 @@ A release is cut when an automated dependency or code-generation update reaches 
 - Updated packaging using hatchling and uv, automatic versioning using NBGV, PyPI OIDC Trusted-Publishing releases, a 100% coverage gate, and syrupy snapshot tests.
 - ⚠️ API-key check moved from `api.async_check_api_key()` to `api.keys.async_check_api_key()`. Maintains association consistency alongside `api.sensors`, `api.organizations`, and `api.groups`.
 
-See [Release History](./HISTORY.md) for complete release notes and older versions.
+See [Release History][history] for complete release notes and older versions.
 
 ## Getting Started <!-- omit from toc -->
 
@@ -319,13 +319,13 @@ asyncio.run(main())
 
 **Build process and artifacts**:
 
-- **Package**: a Python wheel + sdist (`ptr727-aiopurpleair`), built with the [hatchling][hatchling-link] backend on a src-layout ([`src/ptr727_aiopurpleair/`](./src/ptr727_aiopurpleair/)) and managed with [uv][uv-link].
-- **Versioning**: automatic via [Nerdbank.GitVersioning][nbgv-link] from the major.minor base in [`version.json`](./version.json) plus git height. `main` builds a clean stable `X.Y.Z`, `develop` a `X.Y.Z.dev0` prerelease. There is no manual tagging.
-- **Publishing**: releases publish to PyPI over OIDC [Trusted Publishing][pypi-trusted-publishing-link] (no stored API token). A shipped-path merge to `main` by an allowlisted bot (stable), or a manual dispatch of `main` (stable) or `develop` (prerelease), cuts a release. The publish workflow run then creates a [GitHub Release][releases-link] and uploads the wheel + sdist to PyPI. A human merge never auto-cuts a release. See [`WORKFLOW.md`](./WORKFLOW.md) for the complete CI/CD contract.
+- **Package**: a Python wheel + sdist (`ptr727-aiopurpleair`), built with the [hatchling][hatchling-link] backend on a src-layout ([`src/ptr727_aiopurpleair/`][package-source]) and managed with [uv][uv-link].
+- **Versioning**: automatic via [Nerdbank.GitVersioning][nbgv-link] from the major.minor base in [`version.json`][version] plus git height. `main` builds a clean stable `X.Y.Z`, `develop` a `X.Y.Z.dev0` prerelease. There is no manual tagging.
+- **Publishing**: releases publish to PyPI over OIDC [Trusted Publishing][pypi-trusted-publishing-link] (no stored API token). A shipped-path merge to `main` by an allowlisted bot (stable), or a manual dispatch of `main` (stable) or `develop` (prerelease), cuts a release. The publish workflow run then creates a [GitHub Release][releases-link] and uploads the wheel + sdist to PyPI. A human merge never auto-cuts a release. See [`WORKFLOW.md`][workflow] for the complete CI/CD contract.
 
 ## API Reference
 
-PurpleAir does not publish an OpenAPI/Swagger spec. This repo reconstructs one at [`docs/purpleair-openapi.yaml`](./docs/purpleair-openapi.yaml) from PurpleAir's [apiDoc][apidoc-link]-generated docs (which serve machine-readable `api_data.js`), using [`scripts/generate_openapi.py`](./scripts/generate_openapi.py). The library's endpoint, field, and error-code coverage is validated against this spec.
+PurpleAir does not publish an OpenAPI/Swagger spec. This repo reconstructs one at [`docs/purpleair-openapi.yaml`][openapi-spec] from PurpleAir's [apiDoc][apidoc-link]-generated docs (which serve machine-readable `api_data.js`), using [`scripts/generate_openapi.py`][generate-openapi]. The library's endpoint, field, and error-code coverage is validated against this spec.
 
 Regenerate it after an upstream API change:
 
@@ -334,9 +334,9 @@ Regenerate it after an upstream API change:
 uv run --with pyyaml --with openapi-spec-validator python scripts/generate_openapi.py
 ```
 
-The generator takes the API version from the docs' changelog (the apiDoc build-metadata version lags behind), validates the result, and writes `docs/purpleair-openapi.yaml`. A non-empty diff does not by itself mean the upstream API changed. [`OPERATIONS.md`](./OPERATIONS.md) names the other causes to rule out first. See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for how the code is validated against the spec.
+The generator takes the API version from the docs' changelog (the apiDoc build-metadata version lags behind), validates the result, and writes `docs/purpleair-openapi.yaml`. A non-empty diff does not by itself mean the upstream API changed. [`OPERATIONS.md`][operations] names the other causes to rule out first. See [`ARCHITECTURE.md`][architecture] for how the code is validated against the spec.
 
-**Coverage**: all 11 paths of the reconstructed spec ([`docs/purpleair-openapi.yaml`](./docs/purpleair-openapi.yaml)) are implemented: keys, sensors (list, single, and history JSON/CSV), organization, and the full Groups API (group and member management, member data, and member history). The single-sensor `stats`/`stats_a`/`stats_b` blocks are returned as part of the sensor payload but are not requestable `fields` values, so they are parsed on the response but excluded from the requestable field catalog.
+**Coverage**: all 11 paths of the reconstructed spec ([`docs/purpleair-openapi.yaml`][openapi-spec]) are implemented. They are keys, sensors (list, single, and history JSON/CSV), organization, and the full Groups API. The Groups API covers group and member management, member data, and member history. The single-sensor `stats`/`stats_a`/`stats_b` blocks are returned as part of the sensor payload. They are not requestable `fields` values, so they are parsed on the response and excluded from the requestable field catalog.
 
 ## Questions or Issues
 
@@ -351,11 +351,11 @@ The generator takes the API version from the docs' changelog (the apiDoc build-m
   - Feature branch -> `develop` via **squash merge**; `develop` -> `main` via **merge commit**. Both methods are pinned in the branch rulesets.
   - CI runs on every pull request. A fork pull request runs the base-repo check and can satisfy it. Only a collaborator or one of the fleet's own bots opens a pull request, per [`CONTRIBUTING.md`][contributing].
   - Dependabot targets `main` and `develop` in parallel and auto-merges once the required check passes.
-  - See [`WORKFLOW.md`](WORKFLOW.md) for the CI/CD contract and [`OPERATIONS.md`](OPERATIONS.md) for the release runbooks.
+  - See [`WORKFLOW.md`][workflow] for the CI/CD contract and [`OPERATIONS.md`][operations] for the release runbooks.
 - **Code style**:
-  - [ruff][ruff-link], `mypy`, and `pyright`; see [`CODESTYLE.md`](CODESTYLE.md) and [`.editorconfig`](.editorconfig). Everything runs through `uv run` (with `pytest` at 100% coverage and syrupy snapshots).
+  - [ruff][ruff-link], `mypy`, and `pyright`. See [`CODESTYLE.md`][codestyle] and [`.editorconfig`][editorconfig]. Everything runs through `uv run` (with `pytest` at 100% coverage and syrupy snapshots).
 - **Repository setup**:
-  - Settings, labels, and branch rulesets are applied and audited by a hub-hosted script rather than one carried here. See [`OPERATIONS.md`](OPERATIONS.md) "Configuration Layout" for what this repository keeps and [`AUDIT.md`](AUDIT.md) section 4 for how to run the check.
+  - Settings, labels, and branch rulesets are applied and audited by a hub-hosted script rather than one carried here. See [`OPERATIONS.md`][operations] "Configuration Layout" for what this repository keeps and [`AUDIT.md`][audit] section 4 for how to run the check.
 
 ## 3rd Party Tools
 
@@ -380,6 +380,7 @@ The third-party tools, libraries, and actions this project depends on.
 - [mypy][mypy-link]: Static type checker for Python.
 - [Nerdbank.GitVersioning][nbgv-link]: Version computation from git height.
 - [openapi-spec-validator][openapi-spec-validator-link]: OpenAPI specification validator for Python.
+- [Paths Filter][paths-filter-link]: GitHub action that filters jobs by changed paths.
 - [pre-commit][pre-commit-link]: Git hook manager.
 - [Pydantic][pydantic-link]: Data validation library for Python.
 - [PyPI Publish][pypi-publish-link]: GitHub action that publishes Python packages to PyPI.
@@ -401,11 +402,11 @@ The third-party tools, libraries, and actions this project depends on.
 This library is an independent implementation based on the [bachya/aiopurpleair][bachya-aiopurpleair-link] PurpleAir API client by Aaron Bach ([@bachya][bachya-link]).\
 It was created to be maintained independently after the upstream PR [bachya/aiopurpleair#719][bachya-pr-link] - adding organization support - was abandoned.
 
-The original MIT copyright is retained alongside that of the current maintainer in [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
+The original MIT copyright is retained alongside that of the current maintainer in [LICENSE][license] and [NOTICE][notice].
 
 ## License
 
-Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
+Licensed under the [MIT License][license] and [NOTICE][notice]\
 ![GitHub License][license-shield]
 
 <!-- Shields -->
@@ -429,8 +430,20 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 
 <!-- Repo -->
 
+[architecture]: ./ARCHITECTURE.md
+[audit]: ./AUDIT.md
+[codestyle]: ./CODESTYLE.md
 [contributing]: ./CONTRIBUTING.md
+[editorconfig]: ./.editorconfig
+[generate-openapi]: ./scripts/generate_openapi.py
+[history]: ./HISTORY.md
 [license]: ./LICENSE
+[notice]: ./NOTICE
+[openapi-spec]: ./docs/purpleair-openapi.yaml
+[operations]: ./OPERATIONS.md
+[package-source]: ./src/ptr727_aiopurpleair/
+[version]: ./version.json
+[workflow]: ./WORKFLOW.md
 
 <!-- External -->
 
@@ -457,6 +470,7 @@ Licensed under the [MIT License][license] and [NOTICE](./NOTICE)\
 [mypy-link]: https://mypy-lang.org/
 [nbgv-link]: https://github.com/dotnet/Nerdbank.GitVersioning
 [openapi-spec-validator-link]: https://github.com/python-openapi/openapi-spec-validator
+[paths-filter-link]: https://github.com/dorny/paths-filter
 [pre-commit-link]: https://pre-commit.com/
 [purpleair-api-link]: https://api.purpleair.com/#api-welcome
 [pydantic-link]: https://docs.pydantic.dev/
