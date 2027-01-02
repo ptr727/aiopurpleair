@@ -521,18 +521,14 @@ paths:
         required: true
       responses:
         '200':
-          description: Success 200
+          description: 'Success 200. error: Present only when the response ended before all history data
+            was sent. The data received before the error is included. In CSV responses, the last line
+            contains the error message instead. Responses that end with an error do not consume points.
+            Always check for an error before treating the data as complete.'
           content:
-            application/json:
+            text/csv:
               schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    description: Present only when the response ended before all history data was sent.
-                      The data received before the error is included. In CSV responses, the last line
-                      contains the error message instead. Responses that end with an error do not consume
-                      points. Always check for an error before treating the data as complete.
+                type: string
         4XX:
           description: Error response with a PurpleAir error code
           content:
@@ -1056,29 +1052,20 @@ paths:
         required: true
       responses:
         '200':
-          description: Success 200
+          description: 'Success 200. headers: An array of values representing the headers for the CSV
+            data and describes the meanings of the columns. The headers will include a column called sensor_index
+            for calls to GetSensorHistory or group_id and member_id for calls to GetMemberHistory. data:
+            An array of comma separated values, described by the headers array. The data will include
+            the sensor_index used in calls to GetSensorHistory or the group_id and member_id used in calls
+            to GetMemberHistory. Please see "Get Sensor History" section for a list of data fields and
+            their meanings. error: Present only when the response ended before all history data was sent.
+            The data received before the error is included. In CSV responses, the last line contains the
+            error message instead. Responses that end with an error do not consume points. Always check
+            for an error before treating the data as complete.'
           content:
-            application/json:
+            text/csv:
               schema:
-                type: object
-                properties:
-                  headers:
-                    type: string
-                    description: An array of values representing the headers for the CSV data and describes
-                      the meanings of the columns. The headers will include a column called sensor_index
-                      for calls to GetSensorHistory or group_id and member_id for calls to GetMemberHistory.
-                  data:
-                    type: string
-                    description: An array of comma separated values, described by the headers array. The
-                      data will include the sensor_index used in calls to GetSensorHistory or the group_id
-                      and member_id used in calls to GetMemberHistory. Please see "Get Sensor History"
-                      section for a list of data fields and their meanings.
-                  error:
-                    type: string
-                    description: Present only when the response ended before all history data was sent.
-                      The data received before the error is included. In CSV responses, the last line
-                      contains the error message instead. Responses that end with an error do not consume
-                      points. Always check for an error before treating the data as complete.
+                type: string
         4XX:
           description: Error response with a PurpleAir error code
           content:

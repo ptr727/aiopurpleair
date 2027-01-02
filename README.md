@@ -207,7 +207,7 @@ asyncio.run(main())
 
 The history endpoint is a gated feature; if it is not enabled for your API key the call raises `ApiDisabledError`.
 
-PurpleAir can end a history response before all its data is sent. Both calls then raise a `RequestError`, usually `InternalServerError`, rather than returning part of the data. PurpleAir charges no points for such a response, so retry later.
+PurpleAir can end a history response before all its data is sent. The JSON and CSV calls then raise a `RequestError`, usually `InternalServerError`, rather than returning part of the data. PurpleAir charges no points for such a response, so retry later.
 
 ### Getting the Organization
 
