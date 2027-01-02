@@ -96,6 +96,19 @@ def schema_type(apidoc_type: str | None) -> str:
     return TYPE_MAP.get(apidoc_type.strip().lower().split("[")[0], "string")
 
 
+def csv_response(response: dict[str, Any]) -> dict[str, Any]:
+    """Describe a CSV endpoint's response as text, keeping its fields' documentation.
+
+    The apiDoc lists a CSV response's parts as fields, like a JSON response's.
+    """
+    fields: dict[str, dict[str, str]] = response["content"]["application/json"]["schema"]["properties"]
+    notes = [f"{name}: {field['description']}" for name, field in fields.items()]
+    return {
+        "description": " ".join([f"{response['description']}.", *notes]),
+        "content": {"text/csv": {"schema": {"type": "string"}}},
+    }
+
+
 def extract_versions(api: list[dict[str, Any]], project: object) -> tuple[str, str]:
     """Return ``(api_version, build_version)``.
 
@@ -191,6 +204,9 @@ def build_spec(api: list[dict[str, Any]], project: object) -> dict[str, Any]:
                         "type": schema_type(field.get("type")),
                         "description": clean(field.get("description")),
                     }
+
+        if url.endswith("/csv"):
+            responses = {code: csv_response(response) for code, response in responses.items()}
 
         error: dict[str, Any] = entry.get("error") or {}
         error_groups: dict[str, list[dict[str, Any]]] = error.get("fields", {})
