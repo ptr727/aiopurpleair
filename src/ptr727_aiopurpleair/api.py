@@ -100,9 +100,6 @@ class API:
                 except ClientError as err:
                     raising_err = err
 
-                # An error body is always JSON ({"error": ..., "description": ...});
-                # a success body may be JSON or CSV, so a parse failure just means
-                # "no error payload" and raise_error is a no-op for a 2xx response.
                 payload: dict[str, Any] = {}
                 if text:
                     try:

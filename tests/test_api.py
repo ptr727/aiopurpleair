@@ -366,6 +366,8 @@ CSV_ROW = "1667336400,131075,37"
         ('"error","InternalServerError"', InternalServerError),
         ("NewCodeError: x", RequestError),
         ("The history data could not be read in time.", RequestError),
+        (f"{CSV_ROW}InternalServerError: could not be read", InternalServerError),
+        ("1667340000,13InternalServerError", InternalServerError),
     ],
 )
 @pytest.mark.parametrize("before", [f"{CSV_HEADER}\n{CSV_ROW}\n", f"{CSV_HEADER}\n", ""])
