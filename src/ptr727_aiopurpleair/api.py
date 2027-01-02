@@ -14,7 +14,7 @@ from ptr727_aiopurpleair.endpoints.groups import GroupsEndpoints
 from ptr727_aiopurpleair.endpoints.keys import KeysEndpoints
 from ptr727_aiopurpleair.endpoints.organizations import OrganizationsEndpoints
 from ptr727_aiopurpleair.endpoints.sensors import SensorsEndpoints
-from ptr727_aiopurpleair.errors import RequestError, raise_error, safe_cause
+from ptr727_aiopurpleair.errors import RequestError, raise_csv_error, raise_error, safe_cause
 from ptr727_aiopurpleair.helpers.model import PurpleAirBaseModelT
 
 API_URL_BASE = "https://api.purpleair.com/v1"
@@ -100,9 +100,6 @@ class API:
                 except ClientError as err:
                     raising_err = err
 
-                # An error body is always JSON ({"error": ..., "description": ...});
-                # a success body may be JSON or CSV, so a parse failure just means
-                # "no error payload" and raise_error is a no-op for a 2xx response.
                 payload: dict[str, Any] = {}
                 if text:
                     try:
@@ -170,10 +167,10 @@ class API:
         endpoint: str,
         **kwargs: Any,
     ) -> str:
-        """Make an API request and return the raw response body text.
+        """Make an API request and return the raw CSV response body.
 
         Used by the CSV endpoints, whose response body is ``text/csv`` rather
-        than JSON.
+        than JSON. A response that ended early raises, like its JSON equivalent.
 
         Args:
             method: An HTTP method.
@@ -183,7 +180,9 @@ class API:
         Returns:
             The raw response body as a string.
         """
-        return await self._async_send(method, endpoint, **kwargs)
+        text = await self._async_send(method, endpoint, **kwargs)
+        raise_csv_error(endpoint.partition("?")[0], text)
+        return text
 
     async def async_request_none(
         self,
