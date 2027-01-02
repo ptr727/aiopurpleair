@@ -385,6 +385,17 @@ def test_incomplete_csv_raises(before: str, last_line: str, err_type: type[Reque
     assert last_line in str(captured.value)
 
 
+@pytest.mark.parametrize("last_line", ["1667340000,13The history data could not be read.", "1667340000,13"])
+def test_cut_off_csv_row_raises(last_line: str) -> None:
+    """A last row with fewer cells than the header raises, with or without a message.
+
+    Args:
+        last_line: The cut-off row.
+    """
+    with pytest.raises(RequestError, match="Incomplete CSV response"):
+        raise_csv_error("/sensors/1/history/csv", f"{CSV_HEADER}\n{CSV_ROW}\n{last_line}")
+
+
 @pytest.mark.parametrize(
     "text",
     [

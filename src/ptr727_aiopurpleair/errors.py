@@ -341,8 +341,9 @@ def raise_csv_error(path: str, text: str) -> None:
     """Raise if a CSV history response ended before all its data was sent.
 
     Such a response has HTTP status 200, and its last line is an error message of
-    no documented format. Every data row starts with an integer and names no error.
-    A last line that breaks either rule, and is not the header, is that message.
+    no documented format. It can also join a row that was cut off. Every data row
+    starts with an integer, has a cell for each column, and names no error. A last
+    line that breaks one of these rules, and is not the header, is that message.
 
     Args:
         path: The endpoint path, without its query.
@@ -358,7 +359,8 @@ def raise_csv_error(path: str, text: str) -> None:
     last = lines[-1]
     code = re.search(r"[A-Za-z]+Error\b", last)
     is_header = len(lines) == 1 and "time_stamp" in last
-    if code is None and (is_header or re.match(r'"?\d+"?(,|$)', last)):
+    is_row = re.match(r'"?\d+"?,', last) and last.count(",") >= lines[0].count(",")
+    if code is None and (is_header or is_row):
         return
 
     exc_cls = ERROR_CODE_MAP.get(code[0], RequestError) if code else RequestError

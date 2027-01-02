@@ -5,7 +5,7 @@ Async Python client library for the PurpleAir air-quality sensor API.
 ## Release History
 
 - **Version 2.0**:
-  - ⚠️ **Import package renamed** from `aiopurpleair` to `ptr727_aiopurpleair`. Update every `import aiopurpleair` and `from aiopurpleair import ...`. The PyPI name stays `ptr727-aiopurpleair`, and the API is otherwise unchanged.
+  - ⚠️ **Import package renamed** from `aiopurpleair` to `ptr727_aiopurpleair`. Update every `import aiopurpleair` and `from aiopurpleair import ...`. The PyPI name stays `ptr727-aiopurpleair`.
   - ⚠️ **Logger renamed** to `ptr727_aiopurpleair`, following the package name.
   - **Installs beside the original library.** Version 1.0 and the original `aiopurpleair` distribution installed into the same `aiopurpleair` directory, so whichever was installed last overwrote the other.
   - ⚠️ **Upgrading from 1.0 where the original `aiopurpleair` is also installed** removes the files the two shared, so the original no longer imports. Reinstall the original with `pip install --force-reinstall aiopurpleair` after the upgrade.
