@@ -9,6 +9,9 @@ Async Python client library for the PurpleAir air-quality sensor API.
   - ⚠️ **Logger renamed** to `ptr727_aiopurpleair`, following the package name.
   - **Installs beside the original library.** Version 1.0 and the original `aiopurpleair` distribution installed into the same `aiopurpleair` directory, so whichever was installed last overwrote the other.
   - ⚠️ **Upgrading from 1.0 where the original `aiopurpleair` is also installed** removes the files the two shared, so the original no longer imports. Reinstall the original with `pip install --force-reinstall aiopurpleair` after the upgrade.
+  - **Incomplete history responses raise.** Since API 1.2.5, a history response can end early with HTTP status 200 and an error beside the data. The CSV calls returned such a response as if it were complete, with the error message as its last row. They now raise, as the JSON call already did.
+  - **New `InternalServerError`**, a `RequestError` subclass for history data PurpleAir could not read in time. Such a response costs no points, so retry later.
+  - **API spec regenerated** for API 1.2.5. No path or sensor field changed.
 - **Version 1.0**:
   - **Initial release** of the independent, standalone library published as `ptr727-aiopurpleair`, a maintained continuation (no fork lineage) of the work from the abandoned upstream PR [bachya/aiopurpleair#719][bachya-pr-link]. Requires Python 3.13 or newer; tested on 3.13 and 3.14.
   - **New endpoints** beyond the canonical library's keys and sensors, covering all 11 documented API paths:

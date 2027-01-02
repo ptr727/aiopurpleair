@@ -12,7 +12,7 @@ import pytest
 
 from ptr727_aiopurpleair import API
 from ptr727_aiopurpleair.const import LocationType
-from ptr727_aiopurpleair.errors import InvalidRequestError
+from ptr727_aiopurpleair.errors import InternalServerError, InvalidRequestError
 from ptr727_aiopurpleair.models.sensors import SensorModel
 from tests.common import TEST_API_KEY, MockServer, load_fixture
 
@@ -265,6 +265,29 @@ async def test_get_member_history_csv(aresponses: MockServer) -> None:
         )
         assert result == csv
         assert result.startswith("time_stamp,sensor_index,humidity,pm2.5_atm")
+
+    aresponses.assert_plan_strictly_followed()
+
+
+@pytest.mark.asyncio
+async def test_get_member_history_csv_incomplete(aresponses: MockServer) -> None:
+    """Test that a member history response that ended early raises rather than returning part of the data.
+
+    Args:
+        aresponses: An aresponses server.
+    """
+    csv = f"{load_fixture('get_sensor_history_response.csv')}InternalServerError: Synthesised description.\n"
+    aresponses.add(
+        "api.purpleair.com",
+        "/v1/groups/1234/members/5678/history/csv",
+        "get",
+        response=aiohttp.web_response.Response(status=200, text=csv, content_type="text/csv"),
+    )
+
+    async with aiohttp.ClientSession() as session:
+        api = API(TEST_API_KEY, session=session)
+        with pytest.raises(InternalServerError, match="Synthesised description"):
+            _ = await api.groups.async_get_member_history_csv(1234, 5678, ["humidity"])
 
     aresponses.assert_plan_strictly_followed()
 

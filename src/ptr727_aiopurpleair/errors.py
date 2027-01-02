@@ -201,6 +201,12 @@ class DataInitializingError(RequestError):
     pass
 
 
+class InternalServerError(RequestError):
+    """Define a history-read-timeout transient error (HTTP 200)."""
+
+    pass
+
+
 class GroupNotFoundError(NotFoundError):
     """Define a group-not-found error (HTTP 404, Groups API)."""
 
@@ -273,6 +279,7 @@ ERROR_CODE_MAP = {
     "PaymentRequiredError": PaymentRequiredError,
     "RateLimitExceededError": RateLimitExceededError,
     "DataInitializingError": DataInitializingError,
+    "InternalServerError": InternalServerError,
     "NotFoundError": NotFoundError,
     "GroupNotFoundError": GroupNotFoundError,
     "DuplicateGroupEntryError": DuplicateGroupEntryError,
@@ -328,3 +335,30 @@ def raise_error(resp: ClientResponse, payload: dict[str, Any], raising_err: Clie
     if cause is None:
         raise exc_cls(err_msg)
     raise exc_cls(err_msg) from cause
+
+
+def raise_csv_error(path: str, text: str) -> None:
+    """Raise if a CSV history response ended before all its data was sent.
+
+    Such a response has HTTP status 200, and its last line is an error message of
+    no documented format. Every data row starts with an integer, so a last line
+    that does not, and is not the header, is that message.
+
+    Args:
+        path: The endpoint path, without its query.
+        text: The CSV response body.
+
+    Raises:
+        exc: Raised when the last line is an error message.
+    """
+    lines = text.strip().splitlines()
+    if not lines:
+        return
+
+    last = lines[-1]
+    if re.match(r'"?\d+"?(,|$)', last) or (len(lines) == 1 and "time_stamp" in last):
+        return
+
+    code = re.search(r"\w+Error\b", last)
+    exc_cls = ERROR_CODE_MAP.get(code[0], RequestError) if code else RequestError
+    raise exc_cls(f"Incomplete CSV response from {path}: {last}")

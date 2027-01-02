@@ -21,6 +21,7 @@ from ptr727_aiopurpleair.errors import (
     ApiKeyRestrictedError,
     ApiKeyTypeMismatchError,
     DataInitializingError,
+    InternalServerError,
     InvalidApiKeyError,
     InvalidAverageError,
     InvalidBoundingBoxError,
@@ -49,6 +50,7 @@ from ptr727_aiopurpleair.errors import (
     RequestError,
     RequiresHttpsError,
     UnsupportedRequestMethodError,
+    raise_csv_error,
     raise_error,
 )
 from ptr727_aiopurpleair.helpers.model import PurpleAirBaseModel
@@ -350,6 +352,56 @@ def test_error_payload_without_description_or_http_error() -> None:
     resp = MagicMock(url="https://api.purpleair.com/v1/sensors")
     with pytest.raises(DataInitializingError, match=r"DataInitializingError$"):
         raise_error(resp, {"error": "DataInitializingError"}, None)
+
+
+CSV_HEADER = "time_stamp,sensor_index,humidity"
+CSV_ROW = "1667336400,131075,37"
+
+
+@pytest.mark.parametrize(
+    ("last_line", "err_type"),
+    [
+        ("InternalServerError: The history data could not be read in time.", InternalServerError),
+        ("InternalServerError,could not be read,in time", InternalServerError),
+        ('"error","InternalServerError"', InternalServerError),
+        ("NewCodeError: x", RequestError),
+        ("The history data could not be read in time.", RequestError),
+    ],
+)
+@pytest.mark.parametrize("before", [f"{CSV_HEADER}\n{CSV_ROW}\n", f"{CSV_HEADER}\n", ""])
+def test_incomplete_csv_raises(before: str, last_line: str, err_type: type[RequestError]) -> None:
+    """A CSV response that ends with an error line raises whatever that line's format.
+
+    Args:
+        before: The part of the response sent before the error.
+        last_line: The error line.
+        err_type: The exception class that should be raised.
+    """
+    with pytest.raises(RequestError) as captured:
+        raise_csv_error("/sensors/1/history/csv", f"{before}{last_line}\n")
+    assert type(captured.value) is err_type
+    assert last_line in str(captured.value)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        CSV_HEADER,
+        f"{CSV_HEADER}\n{CSV_ROW}",
+        f"{CSV_HEADER}\r\n{CSV_ROW}\r\n",
+        f"{CSV_HEADER}\n{CSV_ROW},\n",
+        f"{CSV_HEADER},hardware\n{CSV_ROW},2.0+BME280, and more\n",
+        '"time_stamp","sensor_index"\n"1667336400","131075"\n',
+    ],
+)
+def test_complete_csv_does_not_raise(text: str) -> None:
+    """A complete CSV response passes, with or without rows.
+
+    Args:
+        text: The CSV response body.
+    """
+    raise_csv_error("/sensors/1/history/csv", text)
 
 
 @pytest.mark.asyncio
