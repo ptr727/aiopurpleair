@@ -29,6 +29,7 @@ A release is cut when an automated dependency or code-generation update reaches 
 - ⚠️ The import package is now `ptr727_aiopurpleair`, renamed from `aiopurpleair`. Update every `import aiopurpleair` and `from aiopurpleair import ...`. The PyPI name stays `ptr727-aiopurpleair`.
 - ⚠️ The logger is now `ptr727_aiopurpleair`, following the package name.
 - The library no longer shares a package directory with the original `aiopurpleair` distribution, so both can be installed together. Upgrading from 1.0 beside the original removes the files they shared, so reinstall the original afterwards. See [Release History][history].
+- A history request that PurpleAir ends early now raises for CSV too, rather than returning part of the data.
 
 **Version 1.0**:
 
@@ -205,6 +206,8 @@ asyncio.run(main())
 ```
 
 The history endpoint is a gated feature; if it is not enabled for your API key the call raises `ApiDisabledError`.
+
+PurpleAir can end a history response before all its data is sent. Both calls then raise a `RequestError`, usually `InternalServerError`, rather than returning part of the data. PurpleAir charges no points for such a response, so retry later.
 
 ### Getting the Organization
 

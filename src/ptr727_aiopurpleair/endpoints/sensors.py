@@ -168,6 +168,9 @@ class SensorsEndpoints(APIEndpointsBase):
 
         Returns:
             The raw CSV response body as a string.
+
+        Raises:
+            RequestError: Raised when the response ended before all its data was sent.
         """
         request = self._validate_request(
             (
